@@ -31,6 +31,10 @@ module.exports = async (req, res) => {
     if (event.type === 'checkout.session.completed') {
       const s = event.data.object, md = s.metadata || {}, email = (s.customer_details && s.customer_details.email) || s.customer_email || '';
       console.log('PAID', s.id, email, md.kind, md.plan, md.flow);
+      // Prepaid cards are not allowed for memberships: cancel, refund and record nothing (see _prepaid.js).
+      let prepaid = false;
+      try { prepaid = await require('./_prepaid').blockPrepaid(stripe, s); } catch (e) { console.error('[webhook] prepaid check failed', e.message); }
+      if (prepaid) { res.statusCode = 200; return res.end('ok (prepaid blocked)'); }
       // Meta Purchase (server copy) = a trial started (offers b, c, d). Value is what was charged today ($2 or $0).
       // Same event_id as the browser pixel, so Meta dedupes the two.
       if ((TRIAL_DAYS[md.plan] || ['fast', 'pri', 'c1', 'c3', 'c6'].includes(md.plan)) && s.mode === 'subscription') {

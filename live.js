@@ -49,6 +49,12 @@
     var busy={buying:kind,payState:'busy',step:idx(c,'checkout')};
     if(inRender)Object.assign(c.state,busy);else c.setState(busy);
     fetch('/api/session?id='+encodeURIComponent(sid)).then(function(r){return r.json()}).then(function(j){
+      if(j.prepaid){ // prepaid card on a membership: refunded on the server (api/_prepaid.js), back to the offer with a note
+        c.setState({payState:'',step:idx(c,c.offerStep?c.offerStep(kind):(kind==='member'?'plans':'pay'))});
+        var n=document.createElement('div');n.textContent=j.message||"Prepaid cards can't be used for a membership. Please use a debit or credit card.";
+        n.style.cssText='position:fixed;left:50%;top:24px;transform:translateX(-50%);z-index:2147483000;max-width:min(92vw,460px);padding:12px 18px;border-radius:14px;background:#1C1C1E;color:#FFF;font:600 14px/1.4 Manrope,Inter,system-ui,sans-serif;box-shadow:0 10px 24px rgba(0,0,0,.25);text-align:center';
+        document.body.appendChild(n);setTimeout(function(){n.remove()},8000);return;
+      }
       if(!j.paid)throw new Error('not paid');
       metaPurchase(c,kind,sid);
       adsPurchase(c,kind,sid);
