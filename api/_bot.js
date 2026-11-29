@@ -89,8 +89,14 @@ const bot = {
       }
     }
     // 2. New filing requests the bot can handle.
-    const { data: claims } = await sb.from('claims').select('*').eq('status', 'requested').order('requested_at', { ascending: true, nullsFirst: false }).limit(60);
-    if (!claims || !claims.length) return { job: null, mode: set.mode };
+    const { data: claims0 } = await sb.from('claims').select('*').eq('status', 'requested').order('requested_at', { ascending: true, nullsFirst: false }).limit(200);
+    if (!claims0 || !claims0.length) return { job: null, mode: set.mode };
+    // Nov 29: skip members whose payment failed; members who really paid go first, then trials.
+    const { payState, canFile, PAY_RANK } = require('./_paystate');
+    const { data: bm } = await sb.from('memberships').select('user_id, kind, plan, status, trial_ends_at, paid_at, payment_failed_at').in('user_id', [...new Set(claims0.map((c) => c.user_id))]);
+    const PS = {}; (bm || []).forEach((m) => { PS[m.user_id] = payState(m); });
+    const claims = claims0.filter((c) => canFile(PS[c.user_id] || 'none')).sort((a, b) => (PAY_RANK[PS[a.user_id] || 'none'] ?? 5) - (PAY_RANK[PS[b.user_id] || 'none'] ?? 5)).slice(0, 60);
+    if (!claims.length) return { job: null, mode: set.mode };
     const specs = await getSpecs([...new Set(claims.map((c) => c.settlement_id))]);
     const scans = await scansFor(Object.keys(specs));
     const { data: tried } = await sb.from('bot_runs').select('claim_id').in('claim_id', claims.map((c) => c.id)).neq('status', 'cancelled');

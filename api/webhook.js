@@ -48,7 +48,7 @@ module.exports = async (req, res) => {
         await sb.from('purchases').upsert(row, { onConflict: 'stripe_session' });
         // Trial plans: 1y (offers b, c) ends after 7 days, 1w (offer d) after 3. The first full charge is at the end.
         const trialEnd = row.kind === 'member' ? trialEndFor(row.plan, null, row.flow) : null;
-        if (prof) await sb.from('memberships').upsert({ user_id: prof.id, kind: row.kind, plan: row.kind === 'member' ? row.plan : null, status: 'active', flow: row.flow, trial_ends_at: trialEnd, renews_at: row.kind === 'member' ? (trialEnd || renewsAt(row.plan)) : null, stripe_customer: row.stripe_customer, stripe_subscription: row.stripe_subscription });
+        if (prof) await sb.from('memberships').upsert({ ...((s.amount_total || 0) >= 500 ? { paid_at: new Date((s.created || Date.now() / 1000) * 1000).toISOString() } : {}), user_id: prof.id, kind: row.kind, plan: row.kind === 'member' ? row.plan : null, status: 'active', flow: row.flow, trial_ends_at: trialEnd, renews_at: row.kind === 'member' ? (trialEnd || renewsAt(row.plan)) : null, stripe_customer: row.stripe_customer, stripe_subscription: row.stripe_subscription });
       }
     } else if (event.type === 'invoice.paid' && sb) {
       const inv = event.data.object, subId = subOf(inv);
@@ -58,6 +58,7 @@ module.exports = async (req, res) => {
         const upd = { renews_at: new Date((sub.current_period_end || (sub.items && sub.items.data[0] && sub.items.data[0].current_period_end)) * 1000).toISOString() };
         if (plan) { upd.plan = plan; upd.pending_plan = null; }
         const { m } = await memberFor(sb, subId);
+        if ((inv.amount_paid || 0) >= 500) upd.paid_at = new Date(((inv.status_transitions && inv.status_transitions.paid_at) || Date.now() / 1000) * 1000).toISOString(); // a real payment (not the $2 trial start)
         if (m && m.status === 'past_due') { upd.status = sub.cancel_at_period_end ? 'cancelling' : 'active'; upd.payment_failed_at = null; }
         await sb.from('memberships').update(upd).eq('stripe_subscription', subId);
       }

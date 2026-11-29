@@ -107,6 +107,7 @@ h1{font-size:28px;letter-spacing:-.8px;margin:0}
 .seg{background:#FFFFFF;border-radius:12px;box-shadow:inset 0 0 0 1px #E3EAE6;padding:4px;gap:2px;flex-wrap:wrap}
 .seg button{height:32px;padding:0 12px;border-radius:9px;font-size:13px;color:#5B6862;white-space:nowrap}
 .seg button.on{background:#0A0F0D;color:#FFFFFF;box-shadow:none}
+.payseg{display:inline-flex;flex-wrap:wrap;max-width:100%}.payseg button{display:inline-flex;align-items:center;gap:6px}
 .chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:99px;font-size:11.5px;font-weight:800;white-space:nowrap;vertical-align:middle;margin-right:4px}
 .pill{border-radius:99px;font-size:11.5px;padding:3px 9px}
 .p-requested{background:#EAF1FF;color:#2F5BD3}.p-filed{background:#E9F6EF;color:#12805C}.p-review{background:#F1ECFF;color:#6B46C1}.p-approved{background:#E6F7F1;color:#0E7A5A}.p-paid{background:#0F3B2E;color:#FFFFFF}.p-needs_info{background:#FFF4E0;color:#B7791F}
@@ -445,6 +446,7 @@ async function claimPanel(c, list) {
     + '<div class="row" style="gap:10px;flex-wrap:wrap;margin-top:4px"><h1 style="margin:0">' + esc(setName(c.settlement_id)) + '</h1>' + typeChip(c.spec) + pill(c.status) + '</div>'
     + '<div class="sub" style="margin:4px 0 0">For <b>' + esc(p.name || p.email || 'member') + '</b> · requested ' + fmtDay(c.requested_at || c.created_at) + ((sp.deadline || d.dl) ? ' · claim deadline <b>' + fmtDay((sp.deadline || d.dl) + 'T12:00:00') + '</b>' : '') + (list.length > 1 && at >= 0 ? ' · ' + (at + 1) + ' of ' + list.length + ' in this list' : '') + '</div></div>'
     + '<div class="row" style="gap:8px">' + (next ? '<button class="btn soft" id="nextC">Next claim ›</button>' : '') + '</div></div>'
+    + (c.canFile === false ? '<div class="card" style="border:1.5px solid #F3B7B0;background:#FFF5F3;margin-bottom:14px;display:flex;gap:10px;align-items:flex-start">' + lu('circle-x', 18, '#B42318') + '<div><b style="color:#B42318">Do not file. ' + esc(c.payName || 'Payment failed') + '.</b><div class="small" style="margin-top:2px">This member\'s trial ended without a successful payment, so they are not a paying member. Marking it filed is blocked. If they update their card and the payment goes through, the claim moves back to Paid members on its own.</div></div></div>' : '')
     + '<div class="vaGrid">'
     // left: member
     + '<div class="vaCol"><div class="card"><h2>Member</h2><dl class="kv">' + kv('Legal name', p.name) + kv('Email', p.email) + kv('Phone', p.phone) + kv('Date of birth', p.dob) + kv('Address', p.address) + kv('Past addresses', (p.past_addresses || []).join(' | ')) + kv('Payout', payDest) + '</dl></div>'
@@ -827,7 +829,7 @@ async function overview() {
   setCount('qct', N.queue); setCount('cct', N.cases); setCount('rct', N.refunds);
   const act = (icon, tone, n, t, s, cta, v) => { const c = TONE[tone]; return '<button class="act" data-go="' + v + '"><span class="at"><span class="ib" style="background:' + c[0] + '">' + lu(icon, 18, c[1]) + '</span><b>' + n + '</b></span><span class="ab"><b>' + t + '</b><span>' + esc(s) + '</span></span><span class="lnk">' + cta + lu('chevron-right', 14) + '</span></button>'; };
   const acts = '<div class="lab">NEEDS YOU</div><div class="acts">'
-    + act('inbox', N.late ? 'red' : 'green', N.queue, 'Claims to file', (N.late ? N.late + ' late · ' : '') + (N.dueToday || 0) + ' due today', 'Open queue', 'queue')
+    + act('inbox', N.late ? 'red' : 'green', N.queue, 'Claims to file', (N.paidQueue || 0) + ' from paid members · ' + (N.late ? N.late + ' late · ' : '') + (N.dueToday || 0) + ' due today' + (N.payFailedQueue ? ' · ' + N.payFailedQueue + ' payment failed, not filed' : ''), 'Open queue', 'queue')
     + act('message-square', 'amber', N.replied, 'Member replies', 'Needs info answered', 'Review', 'queue')
     + act('sparkles', 'purple', N.cases, 'New cases', 'From the case finder', 'Approve', 'cases')
     + act('receipt', 'blue', N.refunds, 'Refund requests', 'Waiting on you', 'Open', 'refunds')
@@ -894,11 +896,15 @@ async function refunds() {
 // ---------- filing queue ----------
 async function queue() {
   const want = cache.qStatuses || ['requested', 'needs_info'];
-  const top = head('Filing queue', 'Claims members asked us to file. Priority first, then by due time.', btnH('nextQ', 'Open next claim', 'arrow-right'));
+  const top = head('Filing queue', 'Paid members first: people who got past the trial and paid. Failed payments are never filed.', btnH('nextQ', 'Open next claim', 'arrow-right'));
   main(top + '<div class="empty">Loading...</div>');
   let r, todo; try { [r, todo] = await Promise.all([api('queue', { statuses: want }), want.join() === 'requested,needs_info' ? null : api('queue', { statuses: ['requested', 'needs_info'] })]); } catch (e) { return fail(e); }
-  const T = (todo || r).claims, now = Date.now();
-  setCount('qct', T.length);
+  const T0 = (todo || r).claims, now = Date.now();
+  // Nov 29: who paid. Paid members first; failed payments are kept apart and never filed.
+  const PG = cache.qPay || 'paid', inPay = (c, g) => g === 'all' ? c.canFile !== false : g === 'failed' ? c.canFile === false : c.pay === g;
+  const pc = { paid: T0.filter((c) => inPay(c, 'paid')).length, trial: T0.filter((c) => inPay(c, 'trial')).length, failed: T0.filter((c) => inPay(c, 'failed')).length, all: T0.filter((c) => inPay(c, 'all')).length };
+  const T = T0.filter((c) => inPay(c, PG));
+  setCount('qct', pc.paid || pc.all);
   const late = T.filter((c) => c.dueAt && Date.parse(c.dueAt) < now).length;
   const today = pdDay(new Date()), dueT = T.filter((c) => c.dueAt && Date.parse(c.dueAt) >= now && pdDay(new Date(c.dueAt)) === today).length;
   const botN = T.filter((c) => typeKey(c.spec) === 'bot' && !c.captcha).length, capN = T.filter((c) => c.captcha).length;
@@ -907,20 +913,22 @@ async function queue() {
   const F = cache.qf || (cache.qf = { late: false, pri: false, team: false, bot: false, q: '' });
   const fb = (k, t, icon) => '<button class="fch' + (F[k] ? ' on' : '') + '" data-qf="' + k + '">' + (icon ? lu(icon, 14) : '') + t + '</button>';
   const filters = '<span class="grow"></span>' + fb('late', 'Late', 'clock-alert') + fb('pri', 'Priority') + fb('team', 'Team files') + fb('bot', 'Bot files') + '<label class="sbox sm">' + lu('search', 15, '#8A968F') + '<input id="qq" placeholder="Member or settlement" value="' + esc(F.q) + '"></label>';
+  const payTabs = '<div class="seg payseg" role="group" aria-label="Who paid" style="margin-bottom:12px">' + [['paid', 'Paid members', 'badge-dollar-sign'], ['trial', 'In trial', 'hourglass'], ['failed', 'Payment failed', 'circle-x'], ['all', 'All we can file', 'list']].map(([k, t, ic]) => '<button data-pay="' + k + '"' + (PG === k ? ' class="on" aria-pressed="true"' : '') + '>' + lu(ic, 14) + ' ' + t + ' · ' + pc[k] + '</button>').join('') + '</div>';
   const q = F.q.toLowerCase();
-  const list = r.claims.filter((c) => (!F.late || (c.dueAt && Date.parse(c.dueAt) < now)) && (!F.pri || c.tier === 'pri') && (!F.team || (typeKey(c.spec) === 'va' || c.captcha)) && (!F.bot || (typeKey(c.spec) === 'bot' && !c.captcha))
+  const list = r.claims.filter((c) => inPay(c, PG) && (!F.late || (c.dueAt && Date.parse(c.dueAt) < now)) && (!F.pri || c.tier === 'pri') && (!F.team || (typeKey(c.spec) === 'va' || c.captcha)) && (!F.bot || (typeKey(c.spec) === 'bot' && !c.captcha))
     && (!q || ((c.profile && ((c.profile.name || '') + ' ' + (c.profile.email || ''))) + ' ' + setName(c.settlement_id)).toLowerCase().includes(q)));
   cache.qList = list;
   const rows = list.length ? '<div class="tbl"><div class="th qu"><span>MEMBER</span><span>SETTLEMENT</span><span>PLAN</span><span>FILED BY</span><span>DUE</span><span>SIGNED</span><span></span></div>'
     + list.map((c, i) => { const [dt, dk] = dueTxt(c), d = SETS[c.settlement_id];
       return '<button class="tr qu' + (dk === 'late' ? ' hot' : '') + '" data-i="' + i + '"><span>' + whoCell((c.profile && c.profile.name) || 'No name', c.profile && c.profile.email) + '</span>'
         + '<span class="two"><b class="ell">' + esc(setName(c.settlement_id)) + '</b><span' + (c.member_replied_at && c.status === 'requested' ? ' style="color:#12805C"' : '') + '>' + (c.member_replied_at && c.status === 'requested' ? 'Member replied ' + ago(c.member_replied_at) + ' ago' : c.status === 'needs_info' ? 'Waiting on the member' : c.claim_ref ? 'ID ' + esc(c.claim_ref) : d && d.dl ? 'Deadline ' + fmtDay(d.dl + 'T12:00:00') : '') + '</span></span>'
-        + '<span>' + (c.tierName ? chip(c.tierName, planTone(c.tierName)) : '') + (c.notInPlan ? '<span class="small err" title="' + esc(c.notInPlan) + '">Not in plan</span>' : '') + '</span>'
+        + '<span>' + (c.payName ? chip(c.payName, c.pay === 'paid' ? 'green' : c.pay === 'trial' ? 'amber' : c.canFile === false ? 'red' : 'grey') : '') + (c.tierName && c.pay !== 'paid' ? '' : c.tierName ? ' ' + chip(c.tierName, planTone(c.tierName)) : '') + (c.notInPlan ? '<span class="small err" title="' + esc(c.notInPlan) + '">Not in plan</span>' : '') + '</span>'
         + '<span>' + FILER_CHIP(c) + botChip(c.bot) + '</span><span class="due ' + dk + '">' + esc(dt || (['filed', 'review', 'approved', 'paid'].includes(c.status) ? '' : '-')) + (['filed', 'review', 'approved', 'paid', 'self', 'auto'].includes(c.status) ? pill(c.status) : '') + '</span>'
         + '<span>' + (c.authorization ? '<span class="sg ok">' + lu('circle-check', 15) + 'Signed</span>' : '<span class="sg no">' + lu('circle-alert', 15) + 'Missing</span>') + '</span><span class="lnk">Open' + lu('chevron-right', 14) + '</span></button>'; }).join('') + '</div>'
     : '<div class="empty">Nothing here. When a member taps File, the claim shows up in To do.</div>';
-  main(top + stats + '<div class="bar2">' + tabs + filters + '</div><div class="card list">' + rows + (T.some((c) => !c.authorization) && want.includes('requested') ? '<div class="small muted" style="padding:10px 2px 0">Claims marked Missing have no signed authorization, so they cannot be filed yet.</div>' : '') + '</div>');
-  document.querySelectorAll('.seg button').forEach((b) => { b.onclick = () => { cache.qStatuses = b.dataset.s.split(','); queue(); }; });
+  main(top + payTabs + stats + '<div class="bar2">' + tabs + filters + '</div><div class="card list">' + rows + (T.some((c) => !c.authorization) && want.includes('requested') ? '<div class="small muted" style="padding:10px 2px 0">Claims marked Missing have no signed authorization, so they cannot be filed yet.</div>' : '') + '</div>');
+  document.querySelectorAll('.seg button[data-s]').forEach((b) => { b.onclick = () => { cache.qStatuses = b.dataset.s.split(','); queue(); }; });
+  document.querySelectorAll('.seg button[data-pay]').forEach((b) => { b.onclick = () => { cache.qPay = b.dataset.pay; queue(); }; });
   document.querySelectorAll('[data-qf]').forEach((b) => { b.onclick = () => { F[b.dataset.qf] = !F[b.dataset.qf]; queue(); }; });
   document.querySelectorAll('.mini[data-f]').forEach((b) => { b.style.cursor = 'pointer'; b.onclick = () => { F[b.dataset.f] = true; queue(); }; });
   const qq = $('#qq'); qq.onkeydown = (e) => { if (e.key === 'Enter') { F.q = qq.value.trim(); queue(); } };
@@ -933,6 +941,7 @@ const PLAN_NAME = { '1m': 'Monthly', '3m': '3 months', '6m': '6 months', '1y': '
 const PLAN_PRICE = { '1m': '$29.99/mo', '3m': '$74.99/3 mo', '6m': '$119.99/6 mo', '1y': '$49.99/yr', '1w': '$4.99/wk', '1mt': '$19.99/mo', fast: '$15/mo', pri: '$30/mo', c1: '$19.99/mo', c3: '$44.97/3 mo', c6: '$59.94/6 mo' };
 function memChip(m) {
   if (!m) return chip('None', 'grey');
+  if (m.bucket === 'failed') return chip('Payment failed', 'red');
   if (m.bucket === 'trial') return chip('Trial', 'amber');
   if (m.status === 'ended') return chip('Cancelled', 'red');
   if (m.status === 'cancelling') return chip('Cancelling', 'red');
@@ -952,9 +961,9 @@ async function members() {
   main(top + '<div class="empty">Loading...</div>');
   let r; try { r = await api('users', { q, f }); } catch (e) { return fail(e); }
   const S = r.stats;
-  const stats = '<div class="minis">' + mini('users', 'green', S.total, 'Members', S.new7 ? '+' + S.new7 + ' this week' : '') + mini('hourglass', 'amber', S.trial, 'In trial', S.trialEnding ? S.trialEnding + ' end this week' : '') + mini('badge-dollar-sign', 'green', S.paying, 'Paying') + mini('user-x', 'red', S.cancelled, 'Cancelled') + '</div>';
+  const stats = '<div class="minis">' + mini('users', 'green', S.total, 'Members', S.new7 ? '+' + S.new7 + ' this week' : '') + mini('hourglass', 'amber', S.trial, 'In trial', S.trialEnding ? S.trialEnding + ' end this week' : '') + mini('badge-dollar-sign', 'green', S.paying, 'Paying', 'made a real payment') + mini('circle-x', 'red', S.failed || 0, 'Payment failed', 'not filed') + mini('user-x', 'red', S.cancelled, 'Cancelled') + '</div>';
   const fb = (k, t) => '<button class="fch' + (f === k ? ' on' : '') + '" data-mf="' + k + '">' + t + '</button>';
-  const bar = '<div class="bar2"><label class="sbox">' + lu('search', 16, '#8A968F') + '<input id="mq" placeholder="Search name, email or phone" value="' + esc(q) + '"></label>' + fb('all', 'All') + fb('trial', 'In trial') + fb('paying', 'Paying') + fb('cancelled', 'Cancelled') + fb('tofile', 'Has claims to file') + '</div>';
+  const bar = '<div class="bar2"><label class="sbox">' + lu('search', 16, '#8A968F') + '<input id="mq" placeholder="Search name, email or phone" value="' + esc(q) + '"></label>' + fb('all', 'All') + fb('trial', 'In trial') + fb('paying', 'Paying') + fb('failed', 'Payment failed') + fb('cancelled', 'Cancelled') + fb('tofile', 'Has claims to file') + '</div>';
   const rows = r.users.length ? '<div class="tbl"><div class="th mm"><span>MEMBER</span><span>PLAN</span><span>OFFER</span><span>CLAIMS</span><span>TO FILE</span><span>PAID US</span><span>JOINED</span></div>'
     + r.users.map((u) => { const m = u.membership; return '<button class="tr mm" data-id="' + esc(u.id) + '"><span>' + whoCell(u.name || 'No name yet', (u.email || '') + (u.phone ? ' · ' + u.phone : '')) + '</span><span class="two">' + memChip(m) + '<span>' + esc(memSub(m)) + '</span></span><span><b>' + esc(m && m.flow ? m.flow.toUpperCase() : '-') + '</b></span><span><b>' + u.claims + '</b></span><span>' + (u.requested ? chip(u.requested + ' to file', 'amber') : '<span class="muted">None</span>') + '</span><span><b>$' + (u.paidCents / 100).toFixed(2).replace(/\.00$/, '') + '</b></span><span class="muted b7">' + fmtDay(m && m.started_at || u.created_at).replace(/, \d{4}$/, '') + '</span></button>'; }).join('') + '</div>'
       + (r.total > r.users.length ? '<div class="small muted" style="padding:10px 2px 0">Showing ' + r.users.length + ' of ' + r.total + '. Search to narrow it down.</div>' : '')

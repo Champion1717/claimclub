@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
         if (!p.user_id) await sb.from('purchases').update({ user_id: user.id }).eq('id', p.id);
         if (!cur || cur.status === 'test' || cur.status === 'ended') {
           const tr = p.kind === 'member' ? trialEndFor(p.plan, p.created_at, p.flow) : null;
-          const row = { user_id: user.id, kind: p.kind, plan: p.kind === 'member' ? p.plan : null, status: 'active', flow: flowFor(p.flow, p.plan), trial_ends_at: tr, renews_at: p.kind === 'member' ? (tr || renewsAt(p.plan, p.created_at)) : null, stripe_customer: p.stripe_customer, stripe_subscription: p.stripe_subscription, started_at: p.created_at };
+          const row = { ...((p.amount_cents || 0) >= 500 ? { paid_at: p.created_at } : {}), user_id: user.id, kind: p.kind, plan: p.kind === 'member' ? p.plan : null, status: 'active', flow: flowFor(p.flow, p.plan), trial_ends_at: tr, renews_at: p.kind === 'member' ? (tr || renewsAt(p.plan, p.created_at)) : null, stripe_customer: p.stripe_customer, stripe_subscription: p.stripe_subscription, started_at: p.created_at };
           await sb.from('memberships').upsert(row);
           return send(res, 200, { membership: row, settlement_ids: p.settlement_ids });
         }

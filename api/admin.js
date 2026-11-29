@@ -6,6 +6,7 @@ const { bot, botKeyOk, profileFor, botSettings, PROFILES, captchaFor, scansFor }
 const { getSpec, getSpecs } = require('./_spec');
 
 const { tierFor, paidEmails, TIERS, tierOf, fileBlock } = require('./_tiers');
+const { payState, canFile, PAY_RANK, PAY_NAME } = require('./_paystate');
 const STATUSES = ['ready', 'requested', 'needs_info', 'filed', 'review', 'approved', 'paid', 'denied', 'removed', 'auto', 'self'];
 const SPEC_KEYS = ['type', 'filer', 'form_url', 'admin', 'deadline', 'minutes', 'about', 'who', 'qualify', 'notice', 'needs', 'why_self', 'gather', 'steps', 'form_map', 'va_notes', 'member_note', 'start_note'];
 const money = (c) => '$' + (Math.round(c) / 100).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -85,7 +86,8 @@ const actions = {
     // Nov 23 2026 admin redesign: "Needs you" counts, 14-day trend lines and recent activity.
     const now = Date.now(), dayOf = (t) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Los_Angeles' });
     const today = dayOf(now);
-    const q = await actions.queue({ statuses: ['requested', 'needs_info'] });
+    const q0 = await actions.queue({ statuses: ['requested', 'needs_info'] });
+    const q = { claims: q0.claims.filter((c) => c.canFile) }, payFailedQ = q0.claims.length - q.claims.length, paidQ = q.claims.filter((c) => c.pay === 'paid').length;
     const late = q.claims.filter((c) => c.dueAt && Date.parse(c.dueAt) < now).length;
     const dueToday = q.claims.filter((c) => c.dueAt && Date.parse(c.dueAt) >= now && dayOf(c.dueAt) === today).length;
     const replied = q.claims.filter((c) => c.member_replied_at && c.status === 'requested').length;
@@ -93,7 +95,7 @@ const actions = {
       sb.from('case_candidates').select('kind').eq('status', 'new').limit(5000),
       sb.from('refund_requests').select('id', { count: 'exact', head: true }).in('status', ['requested', 'replied']),
       sb.from('email_log').select('to_email, subject, created_at').not('error', 'is', null).gte('created_at', since7).order('created_at', { ascending: false }).limit(1),
-      sb.from('memberships').select('user_id, kind, plan, status, flow, started_at, trial_ends_at').limit(10000),
+      sb.from('memberships').select('user_id, kind, plan, status, flow, started_at, trial_ends_at, paid_at, payment_failed_at').limit(10000),
       sb.from('claim_events').select('user_id, settlement_id, status, actor, created_at').order('created_at', { ascending: false }).limit(12),
       sb.from('refund_requests').select('user_id, company, amount, kind, status, created_at').order('created_at', { ascending: false }).limit(5),
       sb.from('profiles').select('id, name, email').order('created_at', { ascending: false }).limit(2000),
@@ -101,7 +103,7 @@ const actions = {
     ]);
     const paidM = (allMem || []).filter((m) => m.plan !== 'std' && m.status !== 'test');
     const inTrial = (m) => m.trial_ends_at && Date.parse(m.trial_ends_at) > now && m.status !== 'ended';
-    const paying = (m) => ['active', 'cancelling', 'past_due'].includes(m.status) && !inTrial(m);
+    const paying = (m) => payState(m, now) === 'paid' && m.status !== 'ended'; // Nov 29: only people who made a real payment, never a failed one
     const ended = paidM.filter((m) => m.trial_ends_at && Date.parse(m.trial_ends_at) <= now);
     const kept = ended.filter((m) => ['active', 'cancelling', 'past_due'].includes(m.status)).length;
     const days = (d14 || []).map((d) => d.day);
@@ -110,7 +112,7 @@ const actions = {
       days, visitors: (d14 || []).map((d) => Number(d.visitors) || 0),
       trials: bucket(paidM.filter((m) => m.trial_ends_at), 'started_at'),
       revenue: bucket(buys, 'created_at', (x) => (x.amount_cents || 0) / 100),
-      paying: days.map((d) => paidM.filter((m) => m.started_at && dayOf(m.started_at) <= d && ['active', 'cancelling', 'past_due'].includes(m.status)).length),
+      paying: days.map((d) => paidM.filter((m) => m.paid_at && dayOf(m.paid_at) <= d && paying(m)).length),
       kept: days.map((d) => { const e = ended.filter((m) => dayOf(m.trial_ends_at) <= d); return e.length ? Math.round(100 * e.filter((m) => m.status !== 'ended').length / e.length) : 0; })
     };
     const P = {}; (profs || []).forEach((p) => { P[p.id] = p; });
@@ -122,7 +124,7 @@ const actions = {
     act.sort((a, b) => Date.parse(b.at) - Date.parse(a.at));
     const casesN = (casesNew || []).length;
     return {
-      needs: { queue: q.claims.length, late, dueToday, replied, cases: casesN, refunds: refundsOpen || 0, emailsFailed, lastFailTo: lastFail && lastFail[0] ? lastFail[0].to_email : '' },
+      needs: { queue: q.claims.length, paidQueue: paidQ, payFailedQueue: payFailedQ, late, dueToday, replied, cases: casesN, refunds: refundsOpen || 0, emailsFailed, lastFailTo: lastFail && lastFail[0] ? lastFail[0].to_email : '' },
       kpi: { visitorsToday: series.visitors[series.visitors.length - 1] || 0, trials7: series.trials.slice(-7).reduce((a, b) => a + b, 0), trialsPrev7: series.trials.slice(0, 7).reduce((a, b) => a + b, 0),
         payingNow: paidM.filter(paying).length, inTrial: paidM.filter(inTrial).length, rev7: series.revenue.slice(-7).reduce((a, b) => a + b, 0), revPrev7: series.revenue.slice(0, 7).reduce((a, b) => a + b, 0),
         keptPct: ended.length ? Math.round(100 * kept / ended.length) : null, endedTrials: ended.length },
@@ -154,19 +156,20 @@ const actions = {
   // test memberships and accounts with no membership are left out.
   async users(b) {
     const sb = db(), from = Math.max(0, parseInt(b.offset, 10) || 0), now = Date.now();
-    const { data: mems, error: me1 } = await sb.from('memberships').select('user_id, kind, plan, status, flow, started_at, trial_ends_at, renews_at').neq('status', 'test').limit(20000);
+    const { data: mems, error: me1 } = await sb.from('memberships').select('user_id, kind, plan, status, flow, started_at, trial_ends_at, renews_at, paid_at, payment_failed_at').neq('status', 'test').limit(20000);
     if (me1) throw me1;
     const paid = (mems || []).filter((m) => m.plan !== 'std');
     const inTrial = (m) => !!(m.trial_ends_at && Date.parse(m.trial_ends_at) > now && m.status !== 'ended');
-    const bucket = (m) => m.status === 'ended' || m.status === 'cancelling' ? 'cancelled' : inTrial(m) ? 'trial' : 'paying';
-    const M = {}; paid.forEach((m) => { M[m.user_id] = Object.assign({}, m, { bucket: bucket(m), inTrial: inTrial(m) }); });
+    // Nov 29: Paying = made a real payment; a failed payment is never counted as paying.
+    const bucket = (m) => { const p = payState(m, now); return p === 'failed' ? 'failed' : m.status === 'ended' || m.status === 'cancelling' || p === 'cancelled' ? 'cancelled' : p === 'trial' ? 'trial' : p === 'paid' ? 'paying' : 'failed'; };
+    const M = {}; paid.forEach((m) => { M[m.user_id] = Object.assign({}, m, { bucket: bucket(m), inTrial: inTrial(m), pay: payState(m, now) }); });
     const since7 = now - 7 * 864e5, cut30 = now - 30 * 864e5;
     const stats = { total: paid.length, new7: paid.filter((m) => Date.parse(m.started_at || 0) > since7).length,
       trial: paid.filter((m) => M[m.user_id].bucket === 'trial').length, trialEnding: paid.filter((m) => inTrial(m) && Date.parse(m.trial_ends_at) < now + 7 * 864e5).length,
-      paying: paid.filter((m) => M[m.user_id].bucket === 'paying').length, cancelled: paid.filter((m) => M[m.user_id].bucket === 'cancelled').length };
+      paying: paid.filter((m) => M[m.user_id].bucket === 'paying').length, cancelled: paid.filter((m) => M[m.user_id].bucket === 'cancelled').length, failed: paid.filter((m) => M[m.user_id].bucket === 'failed').length };
     let ids = Object.keys(M);
     const f = String(b.f || 'all');
-    if (['trial', 'paying', 'cancelled'].includes(f)) ids = ids.filter((id) => M[id].bucket === f);
+    if (['trial', 'paying', 'cancelled', 'failed'].includes(f)) ids = ids.filter((id) => M[id].bucket === f);
     if (f === 'tofile' && ids.length) { const { data: rq } = await sb.from('claims').select('user_id').in('user_id', ids).in('status', ['requested', 'needs_info']); const has = new Set((rq || []).map((r) => r.user_id)); ids = ids.filter((id) => has.has(id)); }
     if (!ids.length) return { total: 0, offset: from, stats, users: [] };
     let q = sb.from('profiles').select('id, email, name, phone, state, address, created_at, pay_default', { count: 'exact' }).in('id', ids).order('created_at', { ascending: false }).range(from, from + 49);
@@ -219,10 +222,10 @@ const actions = {
     const [{ data: profiles }, { data: auths }, { data: mems }] = ids.length ? await Promise.all([
       sb.from('profiles').select('id, email, name, phone, dob, address, state, pay_default, payout_handles').in('id', ids),
       sb.from('authorizations').select('id, user_id, settlement_id, created_at').in('user_id', ids),
-      sb.from('memberships').select('user_id, kind, plan, status').in('user_id', ids)
+      sb.from('memberships').select('user_id, kind, plan, status, trial_ends_at, paid_at, payment_failed_at').in('user_id', ids)
     ]) : [{ data: [] }, { data: [] }, { data: [] }];
     // Offer G tiers (Nov 21): file-by time from the plan (Standard 30 days, Fast 3 days, Priority 24 hours), Priority first.
-    const TIER = {}; (mems || []).forEach((m) => { TIER[m.user_id] = tierOf(m); });
+    const TIER = {}, PAY = {}; (mems || []).forEach((m) => { TIER[m.user_id] = tierOf(m); PAY[m.user_id] = payState(m); });
     const sids = [...new Set((claims || []).map((c) => c.settlement_id))];
     const specs = await getSpecs(sids);
     const cids = (claims || []).map((c) => c.id);
@@ -233,10 +236,12 @@ const actions = {
     const out = [];
     for (const c of claims || []) {
       const t = TIER[c.user_id] || null, T = TIERS[t], since = Date.parse(c.requested_at || c.updated_at || c.created_at) || Date.now();
-      out.push(Object.assign({}, c, { tier: t, tierName: T ? T.name : t === 'all' ? 'Member' : t === 'fee' ? 'Filing fee' : '', dueAt: T ? new Date(since + T.hours * 3600e3).toISOString() : null,
+      const pay = PAY[c.user_id] || 'none';
+      out.push(Object.assign({}, c, { pay, payName: PAY_NAME[pay], canFile: canFile(pay), tier: t, tierName: T ? T.name : t === 'all' ? 'Member' : t === 'fee' ? 'Filing fee' : '', dueAt: T ? new Date(since + T.hours * 3600e3).toISOString() : null,
         notInPlan: t ? await fileBlock(t, c.settlement_id) : '' }));
     }
-    out.sort((a, b) => ((RANK[a.tier] ?? 5) - (RANK[b.tier] ?? 5)) || ((Date.parse(a.dueAt || '') || 9e15) - (Date.parse(b.dueAt || '') || 9e15)));
+    // Nov 29: members who paid for real go first, then trials; failed payments sink to the bottom (and are not filed).
+    out.sort((a, b) => ((PAY_RANK[a.pay] ?? 5) - (PAY_RANK[b.pay] ?? 5)) || ((RANK[a.tier] ?? 5) - (RANK[b.tier] ?? 5)) || ((Date.parse(a.dueAt || '') || 9e15) - (Date.parse(b.dueAt || '') || 9e15)));
     return {
       claims: out.map((c) => Object.assign({}, c, {
         spec: specs[c.settlement_id] || null, bot: RUN[c.id] || null, botProfile: profileFor(specs[c.settlement_id]), captcha: captchaFor(SCAN[c.settlement_id], c.answers),
@@ -396,6 +401,12 @@ const actions = {
     if (!id || !STATUSES.includes(status)) return { error: 'Pick a valid status' };
     const { data: cur } = await sb.from('claims').select('*').eq('id', id).maybeSingle();
     if (!cur) return { error: 'Claim not found' };
+    // Nov 29: no filing for members whose payment failed or who cancelled before paying (staff can override with force).
+    if (status === 'filed' && !b.force) {
+      const { data: mm } = await sb.from('memberships').select('kind, plan, status, trial_ends_at, paid_at, payment_failed_at').eq('user_id', cur.user_id).maybeSingle();
+      const ps = payState(mm);
+      if (!canFile(ps)) return { error: 'Not filed: this member\'s ' + (ps === 'failed' ? 'payment failed' : 'membership was cancelled before they paid') + '. We only file for paying members.', payBlocked: ps };
+    }
     const patch = { status };
     if (b.claim_ref !== undefined) patch.claim_ref = String(b.claim_ref || '').slice(0, 120) || null;
     if (b.note !== undefined) patch.admin_note = String(b.note || '').slice(0, 1000) || null;
