@@ -1202,8 +1202,8 @@
  },
  {
   "id": "navy",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.nfculoansettlement.com/page/preclaim",
   "admin": "American Legal Claim Services",
   "deadline": "2026-11-29",
@@ -3318,8 +3318,8 @@
  },
  {
   "id": "equifax",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.equifaxdisputeclassaction.com/claimform.aspx",
   "admin": "Hines v. Equifax Settlement Administrator",
   "deadline": "2026-11-29",
@@ -7414,8 +7414,8 @@
  },
  {
   "id": "equifax_inq",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.equifaxdisputeclassaction.com/",
   "admin": "Hines v. Equifax Settlement Administrator (firm not named)",
   "deadline": "2026-11-29",
