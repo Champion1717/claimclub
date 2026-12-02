@@ -133,8 +133,8 @@
  },
  {
   "id": "amazon",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.returnsettlement.com/submit-claim",
   "admin": "Angeion Group",
   "deadline": "2026-12-01",
@@ -19905,7 +19905,7 @@
  },
  {
   "id": "pars",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://phaseiidatasettlement.com/form/payment",
   "admin": "Simpluris",
@@ -19966,8 +19966,8 @@
  },
  {
   "id": "holt",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.holtgroupdatasettlement.com/form/claim",
   "admin": "Simpluris",
   "deadline": "2026-12-01",
@@ -20101,8 +20101,8 @@
  },
  {
   "id": "okanogan",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://okanogandatasettlement.com/form/claim",
   "admin": "Simpluris",
   "deadline": "2026-12-01",
@@ -20232,8 +20232,8 @@
  },
  {
   "id": "steelwarehouse",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://steelwarehousedatasettlement.com/form/claim",
   "admin": "Simpluris",
   "deadline": "2026-12-01",
@@ -20367,8 +20367,8 @@
  },
  {
   "id": "geotek",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://geotekcyberincident.com/form/claim",
   "admin": "Simpluris",
   "deadline": "2026-12-01",
@@ -20499,8 +20499,8 @@
  },
  {
   "id": "mdlive",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://ehisettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-01",
@@ -26690,5 +26690,105 @@
    "if_none": "This claim form needs the Notice ID from your email or postcard. If you think you should have one, the administrator can resend it."
   },
   "start_note": "We fill in the official claim form with your Notice ID and saved info and pick your payment method."
+ },
+ {
+  "id": "nevro",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://www.nevrocorpdataincidentsettlement.com/form/claim",
+  "admin": "Simpluris",
+  "deadline": "2026-12-22",
+  "minutes": 0,
+  "needs": [
+   {
+    "k": "loss_docs",
+    "kind": "upload",
+    "label": "Did you lose money because of the breach? Upload proof here.",
+    "help": "Only if you paid for something because of the breach, like fraud charges or a credit freeze. Bank statements or receipts work. Skip this and we pick the cash payment that needs no proof.",
+    "ph": "",
+    "opts": [],
+    "optional": true,
+    "unsure": ""
+   }
+  ],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "Login ID",
+    "src": "need:login_id"
+   },
+   {
+    "field": "PIN",
+    "src": "need:notice_pin"
+   },
+   {
+    "field": "Name",
+    "src": "name"
+   },
+   {
+    "field": "Mailing address",
+    "src": "address"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "Benefit choice",
+    "src": "fixed:cash payment plus credit monitoring (losses only if need:loss_docs uploaded)"
+   },
+   {
+    "field": "Loss itemization and uploads",
+    "src": "need:loss_docs"
+   },
+   {
+    "field": "Payment method",
+    "src": "payout"
+   },
+   {
+    "field": "Payment details",
+    "src": "payout_handle"
+   },
+   {
+    "field": "Signature",
+    "src": "signature"
+   }
+  ],
+  "va_notes": "Retana v. Nevro Corp., Broward County (FL) Circuit Court. If the Login ID or PIN is lost, email info@NevroCorpDataIncidentSettlement.com with full name and mailing address. Cash is $60 for California residents, $35 for everyone else; documented losses up to $2,500 need proof. Credit monitoring is 24 months.",
+  "member_note": "",
+  "confidence": "medium",
+  "about": "Nevro had a data incident that exposed personal information. The settlement pays $35 in cash ($60 if you live in California) plus 2 years of free credit monitoring, or up to $2,500 if you can show losses.",
+  "who": "People in the U.S. whose personal information was accessed in the Nevro data incident.",
+  "qualify": [
+   {
+    "q": "Did you get a letter or email saying your information was part of the Nevro data incident?",
+    "help": ""
+   }
+  ],
+  "notice": {
+   "mode": "required",
+   "from": "the Nevro data incident settlement administrator (Simpluris)",
+   "looks": "A letter or email about the Nevro data incident settlement with a Login ID and PIN.",
+   "fields": [
+    {
+     "k": "login_id",
+     "label": "Login ID",
+     "ph": "ABC123456"
+    },
+    {
+     "k": "notice_pin",
+     "label": "PIN",
+     "ph": "A1B2C3"
+    }
+   ],
+   "if_none": "This form needs the Login ID and PIN, so only people who got a notice can file. If you think you should have one, we can ask the administrator to resend it."
+  },
+  "start_note": "We pick the cash payment that needs no proof plus free credit monitoring, file it, and send you the claim ID."
  }
 ]
