@@ -1,4 +1,4 @@
-// POST /api/membership  { action: 'link' | 'test' | 'switch' | 'cancel' | 'resume' | 'portal', plan?, kind? }
+// POST /api/membership  { action: 'link' | 'test' | 'switch' | 'save' | 'cancel' | 'resume' | 'portal', plan?, kind? }
 // Requires the member's access token. Memberships can only be changed through here (never directly from the browser).
 const Stripe = require('stripe');
 const { db, userFrom, readJson, renewsAt, send } = require('./_db');
@@ -93,6 +93,31 @@ module.exports = async (req, res) => {
       }
       await sb.from('memberships').update({ pending_plan: b.plan }).eq('user_id', user.id);
       return send(res, 200, { membership: Object.assign({}, cur, { pending_plan: b.plan }) });
+    }
+    if (b.action === 'save') {
+      // One save offer on the cancel screen (Dec 2 2026): about half off, once per member.
+      // Monthly plans: 3 discounted months. Other plans: the next charge. California allows one save offer.
+      if (!cur || cur.kind !== 'member' || !['active', 'test'].includes(cur.status) || cur.plan === 'std') return send(res, 400, { error: 'This membership has no offer' });
+      if (cur.save_offer_at) return send(res, 400, { error: 'You already used this offer' });
+      let label = '';
+      const usd = (c) => '$' + (c / 100).toFixed(2);
+      if (stripe && cur.stripe_subscription) {
+        const sub = await stripe.subscriptions.retrieve(cur.stripe_subscription);
+        if (!['active', 'trialing'].includes(sub.status) || sub.cancel_at_period_end) return send(res, 400, { error: 'This membership has no offer' });
+        const pr = sub.items.data[0].price, p = pr.unit_amount, iv = (pr.recurring || {}).interval, n = (pr.recurring || {}).interval_count || 1;
+        const t = Math.floor(p / 200) * 100 + 99;
+        if (!(t > 0 && t < p)) return send(res, 400, { error: 'This membership has no offer' });
+        const monthly = iv === 'month' && n === 1, off = p - t, id = 'cc_save_' + off + (monthly ? '_3m' : '_once');
+        try { await stripe.coupons.retrieve(id); } catch (e) { await stripe.coupons.create(Object.assign({ id, amount_off: off, currency: 'usd', name: 'Stay offer', duration: monthly ? 'repeating' : 'once' }, monthly ? { duration_in_months: 3 } : {})); }
+        await stripe.subscriptions.update(sub.id, { discounts: [{ coupon: id }], metadata: { save_offer: id } });
+        const per = iv === 'year' ? 'year' : iv === 'week' ? 'week' : (n > 1 ? n + ' months' : 'month');
+        label = monthly ? usd(t) + ' a month for 3 months' : usd(t) + ' for your next ' + per;
+      } else {
+        label = String(b.label || 'Discount applied').slice(0, 80);
+      }
+      const upd = { save_offer_at: new Date().toISOString(), save_offer: label };
+      await sb.from('memberships').update(upd).eq('user_id', user.id);
+      return send(res, 200, { membership: Object.assign({}, cur, upd) });
     }
     if (b.action === 'cancel' || b.action === 'resume') {
       const cancel = b.action === 'cancel';
