@@ -70,7 +70,7 @@ module.exports = async (req, res) => {
     if (!sid) return send(res, 400, { error: 'Missing settlement' });
     const { data: cur } = await sb.from('claims').select('*').eq('user_id', uid).eq('settlement_id', sid).maybeSingle();
 
-    if (b.action === 'file' || b.action === 'start') {
+    if (b.action === 'file') {
       // Offer G tiers: Standard files only bot-fileable claims, Fast no local ones (api/_tiers.js).
       const why = await fileBlock(await tierFor(uid), sid);
       if (why) return send(res, 403, { error: why, upgrade: true });
@@ -140,8 +140,9 @@ module.exports = async (req, res) => {
     if (b.action === 'start') {
       const spec = await getSpec(sid);
       const type = spec && spec.type;
-      if (type !== 'auto' && type !== 'self') return send(res, 400, { error: 'This claim is filed by our team. Use File.' });
-      if (cur && !OPEN.includes(cur.status) && cur.status !== 'ready') return send(res, 200, { claim: cur, already: true });
+      // Dec 3 2026: members file every claim themselves on the official site (self-file model).
+      if (type === 'closed') return send(res, 400, { error: 'This settlement is closed' });
+      if (cur && !UNFILED.concat(['removed']).includes(cur.status)) return send(res, 200, { claim: cur, already: true });
       const status = type === 'auto' ? 'auto' : 'self';
       const { data: claim, error } = await sb.from('claims').upsert({ user_id: uid, settlement_id: sid, status, requested_at: new Date().toISOString(), source: (cur && cur.source) || 'added',
         progress: (cur && cur.progress) || {} }, { onConflict: 'user_id,settlement_id' }).select().maybeSingle();
@@ -157,6 +158,20 @@ module.exports = async (req, res) => {
       if (p.conf != null) out.conf = clip(p.conf, 120);
       const { data: claim, error } = await sb.from('claims').update({ progress: out }).eq('id', cur.id).select().maybeSingle();
       if (error) throw error;
+      return send(res, 200, { claim });
+    }
+
+    if (b.action === 'filedIt') {
+      // The member submitted the claim on the official site. Confirmation number is optional.
+      if (cur && !UNFILED.concat(['removed', 'auto']).includes(cur.status)) return send(res, 200, { claim: cur, already: true });
+      const conf = clip(b.conf, 120).trim(), now = new Date().toISOString();
+      const progress = Object.assign({}, (cur && cur.progress) || {}, { conf, sent: now });
+      const { data: claim, error } = await sb.from('claims').upsert({ user_id: uid, settlement_id: sid, status: 'filed', filed_at: now, claim_ref: conf || (cur && cur.claim_ref) || null,
+        progress, member_note: 'Filed it myself' + (conf ? '. Confirmation: ' + conf : '.'), member_replied_at: now, source: (cur && cur.source) || 'added',
+        requested_at: (cur && cur.requested_at) || now }, { onConflict: 'user_id,settlement_id' }).select().maybeSingle();
+      if (error) throw error;
+      if (claim) { const { data: ev } = await sb.from('claim_events').select('id').eq('claim_id', claim.id).order('created_at', { ascending: false }).limit(1).maybeSingle();
+        if (ev) await sb.from('claim_events').update({ note: 'Member filed it on the official site' + (conf ? ', confirmation ' + conf : ''), actor: 'member' }).eq('id', ev.id); }
       return send(res, 200, { claim });
     }
 

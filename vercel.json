@@ -375,6 +375,43 @@
    "destination": "/d/app.html"
   },
   {
+   "source": "/dashboard/:section/:id",
+   "has": [
+    {
+     "type": "cookie",
+     "key": "cc_app",
+     "value": "m"
+    }
+   ],
+   "destination": "/m/app.html"
+  },
+  {
+   "source": "/dashboard/:section/:id",
+   "has": [
+    {
+     "type": "cookie",
+     "key": "cc_app",
+     "value": "d"
+    }
+   ],
+   "destination": "/d/app.html"
+  },
+  {
+   "source": "/dashboard/:section/:id",
+   "has": [
+    {
+     "type": "header",
+     "key": "user-agent",
+     "value": ".*(iPhone|iPod|iPad|Android|Mobile).*"
+    }
+   ],
+   "destination": "/m/app.html"
+  },
+  {
+   "source": "/dashboard/:section/:id",
+   "destination": "/d/app.html"
+  },
+  {
    "source": "/login",
    "has": [
     {
