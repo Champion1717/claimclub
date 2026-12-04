@@ -8368,7 +8368,7 @@
  },
  {
   "id": "lbcc",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.robertslbccdclassaction.com/",
   "admin": "Simpluris",
@@ -8418,8 +8418,8 @@
  },
  {
   "id": "sequoia",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://rossvsequoia.com/claim-form",
   "admin": "Xpand Legal Consulting",
   "deadline": "2026-12-03",
@@ -8499,8 +8499,8 @@
  },
  {
   "id": "jacksoncounty",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.jacksoncountypropertytaxclassaction.com/",
   "admin": "Analytics Consulting LLC",
   "deadline": "2026-12-03",
@@ -20751,8 +20751,8 @@
  },
  {
   "id": "fci",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.fcionlinesettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-03",
@@ -20835,8 +20835,8 @@
  },
  {
   "id": "abington",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.sps-settlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-03",
@@ -26790,5 +26790,81 @@
    "if_none": "This form needs the Login ID and PIN, so only people who got a notice can file. If you think you should have one, we can ask the administrator to resend it."
   },
   "start_note": "We pick the cash payment that needs no proof plus free credit monitoring, file it, and send you the claim ID."
+ },
+ {
+  "id": "upgrade",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://forms.upgradewebsitesettlement.com/efiling/fr/eform/fisher_v_upgrade_claimform/new?fr-wizard-page=section-1",
+  "admin": "Kroll Settlement Administration LLC",
+  "deadline": "2027-01-22",
+  "minutes": 0,
+  "needs": [],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "Claim ID",
+    "src": "need:claim_id"
+   },
+   {
+    "field": "Name",
+    "src": "name"
+   },
+   {
+    "field": "Mailing address",
+    "src": "address"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "Upgrade account email",
+    "src": "email"
+   },
+   {
+    "field": "Payment method",
+    "src": "payout"
+   },
+   {
+    "field": "Payment details",
+    "src": "payout_handle"
+   },
+   {
+    "field": "Attestation signature",
+    "src": "signature"
+   }
+  ],
+  "va_notes": "Fisher v. Upgrade, Inc. (Marion County, FL). Login needs the Claim ID from the notice. Form asks for the email on the Upgrade account and an attestation under penalty of perjury. Deadline Jan 22, 2027 (online or postmarked).",
+  "member_note": "",
+  "confidence": "medium",
+  "about": "Upgrade, an online lending company, is settling claims that tracking tools on its websites and app shared visitors' information without consent. People who filed an application can get up to $15 in cash.",
+  "who": "People who created an Upgrade account and submitted an application through the Upgrade websites between February 1, 2024 and October 30, 2026.",
+  "qualify": [
+   {
+    "q": "Did you create an Upgrade account and submit an application on the Upgrade website between February 1, 2024 and October 30, 2026?",
+    "help": ""
+   }
+  ],
+  "notice": {
+   "mode": "required",
+   "from": "the Upgrade website settlement administrator (Kroll)",
+   "looks": "An email or letter about the Fisher v. Upgrade settlement with a Claim ID.",
+   "fields": [
+    {
+     "k": "claim_id",
+     "label": "Claim ID",
+     "ph": "UPG1234567"
+    }
+   ],
+   "if_none": "The claim form asks for the Claim ID from your notice. If you think you should have one, we can ask the administrator to resend it."
+  },
+  "start_note": "We file the cash claim for you and send you the claim ID."
  }
 ]
