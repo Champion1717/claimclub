@@ -9041,8 +9041,8 @@
  },
  {
   "id": "waynememorial",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.wmhdatasettlement.com/",
   "admin": "CPT Group, Inc.",
   "deadline": "2026-12-07",
@@ -9145,8 +9145,8 @@
  },
  {
   "id": "uscarcadia",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.uscarcadiahospitalsettlement.com/form/claim/",
   "admin": "Simpluris",
   "deadline": "2026-12-07",
@@ -9226,8 +9226,8 @@
  },
  {
   "id": "pillsbury",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.pillsburydatasettlement.com/",
   "admin": "Simpluris",
   "deadline": "2026-12-07",
@@ -20972,8 +20972,8 @@
  },
  {
   "id": "koppers",
-  "type": "self",
-  "filer": "member",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://lsclassaction.com/wp-content/uploads/2026/10/Koppers-Claim-Form.-10.22.26.pdf",
   "admin": "Liddle Sheets P.C. (class counsel acting as administrator)",
   "deadline": "2026-12-07",
