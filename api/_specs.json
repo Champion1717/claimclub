@@ -2649,8 +2649,8 @@
  },
  {
   "id": "suffolk",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://forms.ksacms.com/efiling/fr/eform/mcgrath_v_suffolk_claimform/new?form-version=1&fr-wizard-page=section-1",
   "admin": "Kroll Settlement Administration",
   "deadline": "2026-12-08",
@@ -3084,8 +3084,8 @@
  },
  {
   "id": "stv",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://epoasettlementstvi.com/form/claim",
   "admin": "Simpluris",
   "deadline": "2026-12-08",
@@ -9330,8 +9330,8 @@
  },
  {
   "id": "brockton",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.bnhdatasettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-08",
@@ -9433,8 +9433,8 @@
  },
  {
   "id": "adapthealth",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.ncadapthealthsettlement.com/",
   "admin": "JND Legal Administration",
   "deadline": "2026-12-08",
@@ -9538,8 +9538,8 @@
  },
  {
   "id": "baptistdrew",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.bhsettlement.com/form/claim/",
   "admin": "Simpluris",
   "deadline": "2026-12-08",
@@ -21054,7 +21054,7 @@
  },
  {
   "id": "frontier401k",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.frontiererisasettlement.com/",
   "admin": "Rust Consulting Inc.",
@@ -26866,5 +26866,81 @@
    "if_none": "The claim form asks for the Claim ID from your notice. If you think you should have one, we can ask the administrator to resend it."
   },
   "start_note": "We file the cash claim for you and send you the claim ID."
+ },
+ {
+  "id": "retina",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://retinasettlement.pnclassaction.com/",
+  "admin": "Retina Settlement Administrator, P.O. Box 3958, Baton Rouge, LA 70821 (www.RetinaSettlement.com)",
+  "deadline": "2027-01-15",
+  "minutes": 0,
+  "needs": [],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "Name",
+    "src": "name"
+   },
+   {
+    "field": "Mailing address",
+    "src": "address"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "Notice ID (if any)",
+    "src": "need:notice_id"
+   },
+   {
+    "field": "Benefit choice",
+    "src": "fixed:Cash payment"
+   },
+   {
+    "field": "Payment method",
+    "src": "payout"
+   },
+   {
+    "field": "Payment account email or phone",
+    "src": "payout_handle"
+   },
+   {
+    "field": "Attestation",
+    "src": "signature"
+   }
+  ],
+  "va_notes": "Goodman v. Retina Consultants of America, Cook County, Illinois, No. 2026-CH-05572. Portal Subclass (patient portal users) and Visitor Subclass (public website visitors) are paid pro rata from separate funds; no documentation required. Payment by check, PayPal, Zelle or Venmo. Claim form fields were not checked by the daily check; confirm on the form.",
+  "member_note": "",
+  "confidence": "low",
+  "about": "Retina Consultants of America and its affiliated eye practices are accused of using tracking tools (Meta Pixel, Google Analytics, Google Tag Manager) on their websites and patient portals that shared visitor information with outside companies. The $4.5 million settlement pays a share of the fund with no proof needed, or one year of credit monitoring.",
+  "who": "People in the US who visited a Retina Consultants of America practice website or patient portal between October 24, 2019 and October 31, 2025.",
+  "qualify": [
+   {
+    "q": "Did you visit the website or patient portal of a Retina Consultants of America eye practice between October 2019 and October 2025?",
+    "help": "Retina Consultants of America owns many retina and eye specialist practices across the US. The settlement notice lists them."
+   }
+  ],
+  "notice": {
+   "mode": "optional",
+   "from": "the Retina settlement administrator",
+   "looks": "A postcard or email about the Retina Consultants of America settlement, which may show an ID number.",
+   "fields": [
+    {
+     "k": "notice_id",
+     "label": "Notice ID",
+     "ph": "ID from your notice"
+    }
+   ],
+   "if_none": "No problem. We can file without it."
+  },
+  "start_note": "We file for the cash payment and send you the claim ID."
  }
 ]
