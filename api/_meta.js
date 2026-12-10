@@ -1,6 +1,7 @@
-// Meta Conversions API (Nov 16 2026), flow B trial only:
-//   Purchase  = $2 trial checkout succeeds (dedupes with the browser pixel through event_id = Stripe Checkout Session ID)
-//   Subscribe = the first $49 charge after the 7-day trial (server only, event_id = Stripe Invoice ID)
+// Meta Conversions API (Nov 16 2026; events renamed Dec 10 2026 so ad sets can optimize on real plan payments):
+//   StartTrial = trial checkout succeeds, $2 or $0 (dedupes with the browser pixel through event_id = Stripe Checkout Session ID)
+//   Purchase   = the first plan payment after the trial, $49 / $49.99 / $19.99 / $4.99 (server only, event_id = Stripe Invoice ID)
+//   Purchase   = plans charged in full at checkout (fast, pri, c1, c3, c6), same dedupe as StartTrial
 // Env (Henry sets these in Vercel): META_CAPI_TOKEN (Events Manager > Settings > Conversions API > Generate access token),
 // optional META_PIXEL_ID (defaults to the site pixel), META_API_VERSION (default v26.0), META_TEST_CODE (only while testing).
 // Without a token nothing is sent. Nothing is sent for people whose browser sent Global Privacy Control (gpc=1 in metadata).

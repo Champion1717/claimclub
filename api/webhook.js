@@ -35,10 +35,11 @@ module.exports = async (req, res) => {
       let prepaid = false;
       try { prepaid = await require('./_prepaid').blockPrepaid(stripe, s); } catch (e) { console.error('[webhook] prepaid check failed', e.message); }
       if (prepaid) { res.statusCode = 200; return res.end('ok (prepaid blocked)'); }
-      // Meta Purchase (server copy) = a trial started (offers b, c, d). Value is what was charged today ($2 or $0).
-      // Same event_id as the browser pixel, so Meta dedupes the two.
+      // Meta (server copy). Dec 10 2026: a trial start is StartTrial (value = what was charged today, $2 or $0); the real money
+      // is the Purchase sent from invoice.paid below. Plans charged in full today (fast, pri, c1, c3, c6) are still a Purchase here.
+      // Same event name and event_id (Checkout Session ID) as the browser pixel, so Meta dedupes the two.
       if ((TRIAL_DAYS[md.plan] || ['fast', 'pri', 'c1', 'c3', 'c6'].includes(md.plan)) && s.mode === 'subscription') {
-        await sendMetaEvent({ eventName: 'Purchase', eventId: s.id, eventTime: s.created, value: (s.amount_total || 0) / 100, extraCustom: { predicted_ltv: LTV(md.plan, md.flow) },
+        await sendMetaEvent({ eventName: TRIAL_DAYS[md.plan] ? 'StartTrial' : 'Purchase', eventId: s.id, eventTime: s.created, value: (s.amount_total || 0) / 100, extraCustom: { predicted_ltv: LTV(md.plan, md.flow) },
           email, phone: s.customer_details && s.customer_details.phone, meta: md });
       }
       if (sb && email) {
@@ -62,13 +63,15 @@ module.exports = async (req, res) => {
         if (m && m.status === 'past_due') { upd.status = sub.cancel_at_period_end ? 'cancelling' : 'active'; upd.payment_failed_at = null; }
         await sb.from('memberships').update(upd).eq('stripe_subscription', subId);
       }
-      // Meta Subscribe = the first full charge after a trial (server only, once per subscription). Later renewals are not sent.
+      // Meta Purchase = the first plan payment after a trial ($49 or $19.99; server only, event_id = Invoice ID, once per subscription).
+      // Dec 10 2026: was sent as Subscribe before. The flag keeps its old name so subscriptions that already sent Subscribe
+      // do not send a second event on renewal. Later renewals are not sent. Retried payments count when they go through.
       if (subId && inv.billing_reason === 'subscription_cycle' && inv.amount_paid > 0) {
         const sub = await stripe.subscriptions.retrieve(subId), smd = sub.metadata || {};
         if (TRIAL_DAYS[smd.plan] && smd.meta_subscribe_sent !== '1') {
           const { m } = await memberFor(sb, subId);
-          await sendMetaEvent({ eventName: 'Subscribe', eventId: inv.id, eventTime: (inv.status_transitions && inv.status_transitions.paid_at) || Math.floor(Date.now() / 1000),
-            value: inv.amount_paid / 100, extraCustom: { predicted_ltv: LTV(smd.plan, smd.flow) }, email: inv.customer_email, phone: inv.customer_phone, userId: m && m.user_id, meta: smd });
+          await sendMetaEvent({ eventName: 'Purchase', eventId: inv.id, eventTime: (inv.status_transitions && inv.status_transitions.paid_at) || Math.floor(Date.now() / 1000),
+            value: inv.amount_paid / 100, extraCustom: { predicted_ltv: LTV(smd.plan, smd.flow), content_name: 'plan_' + smd.plan, order_id: inv.id }, email: inv.customer_email, phone: inv.customer_phone, userId: m && m.user_id, meta: smd });
           await stripe.subscriptions.update(subId, { metadata: { meta_subscribe_sent: '1' } });
         }
       }
