@@ -238,7 +238,8 @@ ttq.page();
     var src = ''; try { src = sessionStorage.getItem('cc_src') || ''; } catch (e) {}
     try { fetch('/api/track', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sid: sid(), step: step, idx: api.st.s, device: document.body.classList.contains('d') ? 'd' : 'm', lang: 'en', flow: offerOf(api.st).flow, source: src }) }).catch(function () {}); } catch (e) {}
   }
-  // Ad events (Meta Pixel, Google Ads), never on preview links. Purchase uses the Checkout Session ID as the event ID (the webhook sends the same one server side).
+  // Ad events (Meta Pixel, Google Ads), never on preview links. The Checkout Session ID is the event ID (the webhook sends the same one server side).
+  // Dec 10 2026: trials (offers j, k, l, m) send StartTrial; the plan payment is sent later as Purchase by the webhook. Offer i (charged today) stays Purchase.
   function ck(n) { var m = document.cookie.match(new RegExp('(?:^|; )' + n + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : ''; }
   function fbc() { var c = ck('_fbc'); if (c) return c; var id = new URLSearchParams(location.search).get('fbclid'); if (id) { try { sessionStorage.setItem('cc_fbclid', id); } catch (e) {} } else { try { id = sessionStorage.getItem('cc_fbclid'); } catch (e) {} } return id ? 'fb.1.' + Date.now() + '.' + id : ''; }
   function attr() { return { fbp: ck('_fbp'), fbc: fbc(), gpc: navigator.globalPrivacyControl ? 1 : 0, source_url: location.href }; }
@@ -246,7 +247,7 @@ ttq.page();
   function purchased(o, id) {
     if (PREVIEW || !id) return;
     try { if (sessionStorage.getItem('st_' + id)) return; sessionStorage.setItem('st_' + id, '1'); } catch (e) {}
-    try { if (typeof window.fbq === 'function') fbq('track', 'Purchase', { value: o.todayN, currency: 'USD', predicted_ltv: o.ltv }, { eventID: id }); } catch (e) {}
+    try { if (typeof window.fbq === 'function') fbq('track', o.flow === 'i' ? 'Purchase' : 'StartTrial', { value: o.todayN, currency: 'USD', predicted_ltv: o.ltv }, { eventID: id }); } catch (e) {}
     try { if (typeof window.gtag === 'function') gtag('event', 'conversion', { send_to: 'AW-18562196705/m4kHCID10LsdEOHJkpNF', value: o.todayN, currency: 'USD', transaction_id: id }); } catch (e) {}
   }
   function saveRedirect(api, o, email) { try { var c = JSON.parse(JSON.stringify(api.st)); if (email) c.email = email; sessionStorage.setItem(KEY, JSON.stringify({ st: c, o: o })); } catch (e) {} }

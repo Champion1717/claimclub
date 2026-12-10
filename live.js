@@ -28,7 +28,7 @@
   function metaPurchase(c,kind,sid){
     if(!sid||kind!=='member'||!trialPlan(c)||!fbOk())return;
     try{if(sessionStorage.getItem('st_'+sid))return;sessionStorage.setItem('st_'+sid,'1')}catch(e){}
-    fbq('track','Purchase',{value:todayN(c),currency:'USD',predicted_ltv:ltvN(c)},{eventID:sid});
+    var p=c.state.plan;fbq('track',p==='1y'||p==='1w'||p==='1mt'?'StartTrial':'Purchase',{value:todayN(c),currency:'USD',predicted_ltv:ltvN(c)},{eventID:sid});
   }
   // Google Ads conversion "ClaimClub - Trial started ($2)": once per Checkout Session, flow B trial only.
   function adsPurchase(c,kind,sid){
