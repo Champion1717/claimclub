@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "io.claimclub.app",
-        "sha256_cert_fingerprints": ["7C:64:A6:06:AC:21:0C:37:A3:15:00:01:25:64:1C:A1:A3:62:32:8D:95:E2:DE:88:CF:17:DB:8F:C5:4C:E3:B9"]
+        "sha256_cert_fingerprints": ["7C:64:A6:06:AC:21:0C:37:A3:15:00:01:25:64:1C:A1:A3:62:32:8D:95:E2:DE:88:CF:17:DB:8F:C5:4C:E3:B9", "C4:F2:13:9F:06:FD:C1:E7:D0:22:CD:E2:1F:9D:3B:2B:C4:E2:5C:3F:1A:2F:FA:9F:CA:63:AD:EA:42:24:E0:54"]
       }
     }]
