@@ -386,8 +386,8 @@
  },
  {
   "id": "bofa",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.eftabankingsettlement.com/submit-claim",
   "admin": "Angeion Group",
   "deadline": "2026-12-11",
@@ -3268,7 +3268,7 @@
  },
  {
   "id": "googleplay",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.googleplaystateagantitrustlitigation.com/",
   "admin": "",
@@ -9798,7 +9798,7 @@
  },
  {
   "id": "brighthouse",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.brighthouseinsurancecase.com/",
   "admin": "Epiq Class Action & Claims Solutions",
@@ -9844,7 +9844,7 @@
  },
  {
   "id": "groundlight",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.epoasettlementgli.com/",
   "admin": "Simpluris",
@@ -11774,17 +11774,17 @@
   "va_notes": "File online for electronic payment; mailed claims (c/o Kroll, P.O. Box 225391, New York, NY 10150-5391) are check only. Spanish site: https://hospitalespanolauxiliosettlement-es.com/. Credit/medical monitoring uses a separate enrollment code and needs no claim.",
   "member_note": "",
   "confidence": "medium",
-  "about": "Hospital Espa\u00f1ol Auxilio Mutuo in Puerto Rico had a data breach and patient information may have been seen. The settlement pays patients who were told their information was involved: $25, or up to $2,500 with proof of losses.",
-  "who": "Hospital Espa\u00f1ol Auxilio Mutuo patients who got a notice about the data breach.",
+  "about": "Hospital Español Auxilio Mutuo in Puerto Rico had a data breach and patient information may have been seen. The settlement pays patients who were told their information was involved: $25, or up to $2,500 with proof of losses.",
+  "who": "Hospital Español Auxilio Mutuo patients who got a notice about the data breach.",
   "qualify": [
    {
-    "q": "Did you get a letter or email saying your information was part of the Hospital Espa\u00f1ol Auxilio Mutuo data breach?",
+    "q": "Did you get a letter or email saying your information was part of the Hospital Español Auxilio Mutuo data breach?",
     "help": "Only people who were sent a notice can get money from this settlement."
    }
   ],
   "notice": {
    "mode": "required",
-   "from": "the Hospital Espa\u00f1ol Auxilio Mutuo settlement administrator (Kroll)",
+   "from": "the Hospital Español Auxilio Mutuo settlement administrator (Kroll)",
    "looks": "An email or postcard from Kroll Settlement Administration titled 'Notice of Class Action Settlement' with a Class Member ID on it.",
    "fields": [
     {
@@ -18326,7 +18326,7 @@
  },
  {
   "id": "capone",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://capitaloneerisasettlement.com/",
   "admin": "Analytics Consulting",
