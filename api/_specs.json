@@ -14813,7 +14813,7 @@
   "filer": "va",
   "form_url": "https://hrmcdatasettlement.com/",
   "admin": "Kroll Settlement Administration",
-  "deadline": "2027-01-11",
+  "deadline": "2027-01-19",
   "minutes": 0,
   "needs": [],
   "why_self": "",
@@ -16973,7 +16973,7 @@
  },
  {
   "id": "lagunahonda",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.lhhsettlement.com/",
   "admin": "CPT Group",
