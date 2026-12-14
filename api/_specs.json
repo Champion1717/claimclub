@@ -9890,8 +9890,8 @@
  },
  {
   "id": "bd",
-  "type": "self",
-  "filer": "member",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.bectonfairfund.com/",
   "admin": "JND Legal Administration (SEC-appointed Fund Administrator)",
   "deadline": "2026-12-13",
@@ -18767,8 +18767,8 @@
  },
  {
   "id": "transunion",
-  "type": "self",
-  "filer": "member",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://lantern.labaton.com/Case/TransUnion",
   "admin": "Labaton Keller Sucharow",
   "deadline": "",
