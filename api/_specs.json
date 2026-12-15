@@ -600,8 +600,8 @@
  },
  {
   "id": "thinkware",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.twcamerasettlement.com/wp-content/uploads/2026/09/Ratzak-v.-Thinkware-Claim-Form.pdf",
   "admin": "EisnerAmper (Thinkware Claims Administrator)",
   "deadline": "2026-12-14",
@@ -9980,7 +9980,7 @@
  },
  {
   "id": "millcreek",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.millcreekapartmentsettlement.com/",
   "admin": "CPT Group, Inc.",
@@ -10026,8 +10026,8 @@
  },
  {
   "id": "webtoon",
-  "type": "self",
-  "filer": "member",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.webtoonsecuritiessettlement.com/",
   "admin": "Verita Global",
   "deadline": "2026-12-14",
@@ -10108,8 +10108,8 @@
  },
  {
   "id": "ufcw7",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.ufcw7datasettlement.com/",
   "admin": "CPT Group, Inc.",
   "deadline": "2026-12-14",
@@ -10216,8 +10216,8 @@
  },
  {
   "id": "quadrant",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.epoasettlementqtl.com/",
   "admin": "Simpluris Inc.",
   "deadline": "2026-12-14",
@@ -10308,8 +10308,8 @@
  },
  {
   "id": "camden",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.camdencountyvprpclassaction.com/",
   "admin": "Angeion Group",
   "deadline": "2026-12-14",
@@ -10432,8 +10432,8 @@
  },
  {
   "id": "camc",
-  "type": "self",
-  "filer": "member",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.camcbariatricsettlement.com/",
   "admin": "Rust Consulting, Inc.",
   "deadline": "2026-12-14",
@@ -10514,7 +10514,7 @@
  },
  {
   "id": "providence",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.cptgroupcaseinfo.com/ProvidenceHealthSettlement",
   "admin": "CPT Group, Inc.",
@@ -10560,8 +10560,8 @@
  },
  {
   "id": "statefarm_wa",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.washingtonumpdsettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-14",
@@ -10677,7 +10677,7 @@
  },
  {
   "id": "pandora",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.epoasettlementpvl.com/",
   "admin": "Simpluris",
@@ -10723,7 +10723,7 @@
  },
  {
   "id": "fordham",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://fordhamrefundlawsuit.com/payment-election",
   "admin": "Apex Class Action, LLC",
@@ -27592,5 +27592,74 @@
    "if_none": "That is okay. We can still file, and we will contact the administrator if the form asks for an ID."
   },
   "start_note": "We fill in the official claim form with your info and send you the claim ID."
+ },
+ {
+  "id": "amgen",
+  "type": "self",
+  "filer": "member",
+  "form_url": "https://www.amgensecuritiessettlement.com/",
+  "admin": "Verita Global",
+  "deadline": "2027-02-09",
+  "minutes": 45,
+  "needs": [],
+  "why_self": "This securities claim needs your own brokerage records and your signature as the account owner, which only you can provide.",
+  "gather": [
+   "Brokerage statements or trade confirmations for your Amgen (AMGN) trades and holdings",
+   "Any joint owner's details"
+  ],
+  "steps": [
+   {
+    "t": "Download your statements",
+    "d": "Before you start, log in to your brokerage account and download the statements or trade confirmations that show your Amgen (ticker AMGN) trades from July 29, 2020 through April 27, 2022. The claim form lists any other dates it needs."
+   },
+   {
+    "t": "Open the claim site",
+    "d": "Open https://www.amgensecuritiessettlement.com/ and click File Claim."
+   },
+   {
+    "t": "Enter your details",
+    "d": "Enter your name as it appears on the brokerage account, plus the contact details the form asks for."
+   },
+   {
+    "t": "Enter your trades",
+    "d": "Copy your Amgen purchases, sales and holdings from your statements, using the dates the form asks for."
+   },
+   {
+    "t": "Add your records",
+    "d": "Attach the statements or confirmations the form asks for."
+   },
+   {
+    "t": "Sign and submit",
+    "d": "Read the certification, sign, and submit your Proof of Claim by February 9, 2027. Save the confirmation page."
+   },
+   {
+    "t": "Send us your claim number",
+    "d": "Send the confirmation number back to Claimclub from your dashboard so we can track your claim."
+   }
+  ],
+  "form_map": [],
+  "va_notes": "In re Amgen Inc. Securities Litigation, No. 1:23-cv-02138 (S.D.N.Y.). Settlement hearing March 2, 2027.",
+  "member_note": "Payments under $10 are not sent.",
+  "confidence": "medium",
+  "about": "Investors sued Amgen, the drug maker, saying it misled them about a large potential tax bill. The settlement shares a $74 million fund, after costs and fees, among people who bought the stock.",
+  "who": "People who bought or acquired Amgen (AMGN) common stock between July 29, 2020 and April 27, 2022 and lost money because of it.",
+  "qualify": [
+   {
+    "q": "Did you buy Amgen (AMGN) stock between July 29, 2020 and April 27, 2022?",
+    "help": "Check your brokerage app or statements for AMGN trades."
+   },
+   {
+    "q": "Can you get brokerage statements or trade confirmations showing those trades?",
+    "help": "You can usually download them from your brokerage account."
+   }
+  ],
+  "notice": {
+   "mode": "none",
+   "from": "",
+   "looks": "",
+   "fields": [],
+   "if_none": ""
+  },
+  "start_note": "You file this one yourself on the official site; we guide you step by step. Payments under $10 are not sent."
  }
 ]
