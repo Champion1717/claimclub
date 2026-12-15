@@ -496,3 +496,6 @@ The Claude Design artifact is slug `e219f7fe-a396-4a66-8f6e-c6857c0cf8e8`. After
 
 ## Meta events back to the $2 sign-up (Dec 15 2026)
 - Henry: Meta should count the $2 sign-up as Purchase again. Commit a23b2da (Dec 10: trial = StartTrial, first plan payment = Purchase) is undone: trial checkouts send Purchase (browser pixel and Conversions API, event_id = Checkout Session ID), the first plan payment after a trial sends Subscribe (server only, once per subscription via `meta_subscribe_sent`). The only ad set ("US 25-65+ Broad - Advantage+ - Purchase") optimizes for PURCHASE. `site/t_meta.js` PASS.
+
+## /claim goes straight to /check (Dec 15 2026)
+- The Meta ads link to /claim/visa and /claim/apple. New visitors (and in-app browsers that drop cookies) used to see the old claim flow's lead question until /api/config answered and flow.js handed them to /check. Now vercel.json (written by site/build.py, `NOFC` rules) 307-redirects `/claim` and `/claim/:id` to `/check` unless `?flow=` or `?demo=` is set; the query string (utm, fbclid) passes through. If a non-Flow-C offer is switched on again in /admin, remove these two rules.
