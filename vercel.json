@@ -186,6 +186,36 @@
    "source": "/demo/flow-c/:step",
    "destination": "/check/:step",
    "permanent": false
+  },
+  {
+   "source": "/claim",
+   "destination": "/check",
+   "permanent": false,
+   "missing": [
+    {
+     "type": "query",
+     "key": "flow"
+    },
+    {
+     "type": "query",
+     "key": "demo"
+    }
+   ]
+  },
+  {
+   "source": "/claim/:id",
+   "destination": "/check",
+   "permanent": false,
+   "missing": [
+    {
+     "type": "query",
+     "key": "flow"
+    },
+    {
+     "type": "query",
+     "key": "demo"
+    }
+   ]
   }
  ],
  "rewrites": [
