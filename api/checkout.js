@@ -27,7 +27,7 @@ const PLANS = {
   c3: { amount: 4497, months: 3, noIntro: true, name: 'Claimclub membership (3 months)', env: 'STRIPE_PRICE_C3' },
   c6: { amount: 5994, months: 6, noIntro: true, name: 'Claimclub membership (6 months)', env: 'STRIPE_PRICE_C6' },
 };
-const TRIAL_FLOWS = { '1y': ['b', 'c', 'e', 'h', 'j', 'l'], '1w': ['d'], '1mt': ['f', 'k', 'm'], fast: ['g'], pri: ['g'], c1: ['i'], c3: ['i'], c6: ['i'] };
+const TRIAL_FLOWS = { '1y': ['b', 'c', 'e', 'h', 'j', 'l', 'n'], '1w': ['d'], '1mt': ['f', 'k', 'm'], fast: ['g'], pri: ['g'], c1: ['i'], c3: ['i'], c6: ['i'] };
 
 // One-time coupon that takes the first invoice down to the intro price. Created on first use.
 async function introCoupon(stripe, plan) {
@@ -85,18 +85,20 @@ module.exports = async (req, res) => {
     const p = Object.assign({}, PLANS[plan], o ? { amount: o.amount, trialDays: o.trialDays } : {});
     line = process.env[p.env] && p.amount === PLANS[plan].amount
       ? { price: process.env[p.env], quantity: 1 }
-      : { quantity: 1, price_data: { currency: 'usd', unit_amount: p.amount, recurring: p.interval ? { interval: p.interval } : { interval: 'month', interval_count: p.months }, product_data: { name: p.name, description: p.trialDays ? 'Renews at this price after your free or $2 trial until you cancel.' : p.noIntro ? (p.months > 1 && !p.interval ? 'Renews every ' + p.months + ' months at this price until you cancel.' : 'Renews every month at this price until you cancel.') : 'Intro price for your first billing period, then renews at the full price until you cancel.' } } };
+      : { quantity: 1, price_data: { currency: 'usd', unit_amount: p.amount, recurring: p.interval ? { interval: p.interval } : { interval: 'month', interval_count: p.months }, product_data: { name: p.name, description: p.trialDays ? 'Renews at this price after your free or $2 trial until you cancel.' : (o && o.trialDays === 0) ? 'Renews every year at this price until you cancel. 30-day money-back guarantee on your first payment.' : p.noIntro ? (p.months > 1 && !p.interval ? 'Renews every ' + p.months + ' months at this price until you cancel.' : 'Renews every month at this price until you cancel.') : 'Intro price for your first billing period, then renews at the full price until you cancel.' } } };
   }
 
   try {
     const po = OFFERS[flow] && OFFERS[flow].plan === plan ? OFFERS[flow] : {};
-    const trial = kind === 'member' && PLANS[plan].trialDays ? (po.trialDays || PLANS[plan].trialDays) : 0;
+    // Dec 15 2026: offer n sets trialDays 0 (charged today, no trial, no intro coupon).
+    const paidNow = kind === 'member' && po.trialDays === 0;
+    const trial = kind === 'member' && PLANS[plan].trialDays && !paidNow ? (po.trialDays || PLANS[plan].trialDays) : 0;
     const amt = po.amount || PLANS[plan].amount;
     // Meta Conversions API (flow B trial only): fbp/fbc/IP/browser saved on the session and the subscription, so the day-7 Subscribe can be matched.
     const att = trial ? attribution(req, b) : {};
     const discount = kind !== 'member' ? {}
       : trial ? { subscription_data: { trial_period_days: trial, metadata: { plan, flow, sid, ...att } } }
-      : PLANS[plan].noIntro ? { subscription_data: { metadata: { plan, flow, sid, ...attribution(req, b) } } }
+      : (PLANS[plan].noIntro || paidNow) ? { subscription_data: { metadata: { plan, flow, sid, ...attribution(req, b) } } }
       : { discounts: [{ coupon: await introCoupon(stripe, plan) }], subscription_data: { metadata: { plan, flow } } };
     // Offer b's $2 is a one-time line on the first invoice; the plan price starts when the trial ends. Free trials (c, d) charge nothing today.
     const first = trial ? (OFFERS[flow] && OFFERS[flow].first) || 0 : 0;
@@ -106,7 +108,7 @@ module.exports = async (req, res) => {
       line_items: lines,
       customer_email: email,
       ...discount,
-      metadata: { kind, plan: kind === 'member' ? plan : '', ids, flow, sid, ...(trial ? { consent: b.consent ? 'trial-2026-11-21' : '', ...att } : PLANS[plan].noIntro ? attribution(req, b) : {}) },
+      metadata: { kind, plan: kind === 'member' ? plan : '', ids, flow, sid, ...(trial ? { consent: b.consent ? 'trial-2026-11-21' : '', ...att } : (PLANS[plan].noIntro || paidNow) ? attribution(req, b) : {}) },
     };
     const done = origin + back + '?paid=' + kind + '&sid={CHECKOUT_SESSION_ID}';
     res.setHeader('Content-Type', 'application/json');

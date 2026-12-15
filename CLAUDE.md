@@ -499,3 +499,9 @@ The Claude Design artifact is slug `e219f7fe-a396-4a66-8f6e-c6857c0cf8e8`. After
 
 ## /claim goes straight to /check (Dec 15 2026)
 - The Meta ads link to /claim/visa and /claim/apple. New visitors (and in-app browsers that drop cookies) used to see the old claim flow's lead question until /api/config answered and flow.js handed them to /check. Now vercel.json (written by site/build.py, `NOFC` rules) 307-redirects `/claim` and `/claim/:id` to `/check` unless `?flow=` or `?demo=` is set; the query string (utm, fbclid) passes through. If a non-Flow-C offer is switched on again in /admin, remove these two rules.
+
+## Flow C test F = offer n (Dec 15 2026)
+- Henry: split /check three ways: C (offer l, $2 for 3 days then $49 a year), D (offer m, $2 for 3 days then $19.99 a month) and F (offer n, $49 a year charged today, no trial, 30-day money-back guarantee on the first payment). `app_settings.offer_test` = { l, m, n }.
+- Pieces: `_offers.js` n (`trialDays: 0`; `trialDaysFor` now respects 0), checkout `paidNow` (no trial, no intro coupon, attribution saved, TRIAL_FLOWS['1y'] has n), flowC.py offer box `paidY` ("30-DAY MONEY-BACK" pill, "$49 for a full year", guarantee card under the pay buttons, button "Join for $49"), page script maps n to F and direct visitors without a cookie get C, D or F at random (`o="CDF"`, hardcoded), flowc_live.js `OFF.F` (todayN 49, `paidNow`), flow.js / build.py FCJUMP lists include n, admin labels (OFFER_SHORT, OFF_KEYS, FLOWC_KEY, PRICE), member app "Paid yearly" for memFlow n, Terms fee row, offer (h) and the section 8 guarantee (Updated December 15, 2026). Migration `offer_n` (file `db/offer_n.sql`).
+- Meta: the checkout sends Purchase with value 49 (same as the $2 trials, which send value 2).
+- Preview: `/check?offer=F` (real $49 charge, not tracked).
