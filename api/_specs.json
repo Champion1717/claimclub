@@ -2310,8 +2310,8 @@
  },
  {
   "id": "nissan",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://apntcpasettlement.com/form/claim",
   "admin": "Simpluris",
   "deadline": "2026-12-15",
@@ -10769,8 +10769,8 @@
  },
  {
   "id": "kimco",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.kimcodatasettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-15",
@@ -10909,7 +10909,7 @@
  },
  {
   "id": "florencebank",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.sullivanfeessettlement.com/",
   "admin": "Verita Global",
@@ -21248,8 +21248,8 @@
  },
  {
   "id": "simplilearn",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.simplilearnprivacysettlement.com/",
   "admin": "Verita Global (Simplilearn Settlement Administrator, P.O. Box 301134, Los Angeles, CA 90030-1134)",
   "deadline": "2026-12-15",
@@ -22134,7 +22134,7 @@
   "filer": "va",
   "form_url": "https://covenanthealthdatasettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
-  "deadline": "2026-12-30",
+  "deadline": "2027-02-11",
   "minutes": 0,
   "needs": [
    {
@@ -22223,7 +22223,7 @@
     "src": "signature"
    }
   ],
-  "va_notes": "Default to Cash B plus credit monitoring. Deadline sources conflict (Dec 30, 2026 vs Feb 11, 2027), so file by Dec 30, 2026. Without an ID, use the paper form (ID if known) or Kroll's contact form; admin 833-453-2423.",
+  "va_notes": "Default to Cash B plus credit monitoring. The claim deadline was extended to Feb 11, 2027 (official site, checked Dec 16, 2026). Without an ID, use the paper form (ID if known) or Kroll's contact form; admin 833-453-2423.",
   "member_note": "We need the Class Member ID printed on your Covenant Health postcard.",
   "confidence": "medium",
   "about": "Covenant Health had a cyberattack in May 2025 that may have exposed patient information. The settlement pays people whose information was involved and offers free credit monitoring.",
