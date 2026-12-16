@@ -684,6 +684,8 @@ class Component extends DCLogic {
   sendCode() {
     const email = (this.state.loginEmail || '').trim().toLowerCase();
     if (!/^[^@ ]+@[^@ ]+[.][^@ ]+$/.test(email)) { this.setState({ authErr: 'Enter the email you used to sign up' }); return; }
+    // Google Play reviewers: no emailed code for the review account, it signs in with a fixed code (api/review-login.js).
+    if (email === 'playreview@claimclub.io') { this.setState({ authBusy: false, authErr: '', noAcct: false, codeSent: true, code: '' }); return; }
     this.setState({ authBusy: true, authErr: '', noAcct: false });
     let fresh = false; try { const ss = JSON.parse(localStorage.getItem((window.__ccDemo ? 'claimclub_demo_session' : 'claimclub_session')) || 'null'); fresh = !!(ss && ss.ids && ss.ids.length && ((ss.p || {}).email || '').toLowerCase() === email); } catch (e) {}
     const go = () => this._sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } }).then(({ error }) => {
@@ -700,6 +702,13 @@ class Component extends DCLogic {
     if (this._verifying || this._signedIn) return;
     this._verifying = true; clearTimeout(this._otpT);
     this.setState({ authBusy: true, authErr: '' });
+    if (this.state.loginEmail.trim().toLowerCase() === 'playreview@claimclub.io') {
+      fetch('/api/review-login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: 'playreview@claimclub.io', code: token }) })
+        .then(r => r.json().then(j => { if (!r.ok || !j.access_token) throw new Error(j.error || 'bad code'); return this._sb.auth.setSession({ access_token: j.access_token, refresh_token: j.refresh_token }); }))
+        .then(({ data, error }) => { if (error || !data || !data.session) throw new Error('no session'); this._signedIn = true; this._verifying = false; this.afterLogin(data.session); })
+        .catch(() => { this._verifying = false; this.setState({ authBusy: false, code: '', authErr: 'That code did not work.' }); });
+      return;
+    }
     this._sb.auth.verifyOtp({ email: this.state.loginEmail.trim().toLowerCase(), token, type: 'email' }).then(({ data, error }) => {
       if (!error && data && data.session) { this._signedIn = true; this._verifying = false; this.afterLogin(data.session); return; }
       // A code can only be used once. If another tap already signed us in, ignore this failure.
