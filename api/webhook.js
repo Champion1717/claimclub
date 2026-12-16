@@ -43,12 +43,21 @@ module.exports = async (req, res) => {
       }
       if (sb && email) {
         const row = { email, kind: md.kind || (s.mode === 'subscription' ? 'member' : 'fee'), plan: md.plan || null, amount_cents: s.amount_total, stripe_session: s.id, stripe_customer: s.customer || null, stripe_subscription: s.subscription || null, settlement_ids: (md.ids || '').split(',').filter(Boolean), flow: flowFor(md.flow, md.plan), sid: md.sid || null };
-        const { data: prof } = await sb.from('profiles').select('id').ilike('email', email).maybeSingle();
+        // Dec 15 2026: a membership buyer gets their account right here (email confirmed), not only after typing the
+        // sign-in code, then a welcome email with a sign-in button (api/_welcome.js).
+        const welcome = require('./_welcome');
+        let prof = null;
+        if (row.kind === 'member') { try { prof = await welcome.ensureAccount(sb, email); } catch (e) { console.error('[webhook] account failed', e.message); } }
+        if (!prof) { const r = await sb.from('profiles').select('id').ilike('email', email).maybeSingle(); prof = r.data || null; }
         if (prof) row.user_id = prof.id;
         await sb.from('purchases').upsert(row, { onConflict: 'stripe_session' });
         // Trial plans: 1y (offers b, c) ends after 7 days, 1w (offer d) after 3. The first full charge is at the end.
         const trialEnd = row.kind === 'member' ? trialEndFor(row.plan, null, row.flow) : null;
-        if (prof) await sb.from('memberships').upsert({ ...((s.amount_total || 0) >= 500 ? { paid_at: new Date((s.created || Date.now() / 1000) * 1000).toISOString() } : {}), user_id: prof.id, kind: row.kind, plan: row.kind === 'member' ? row.plan : null, status: 'active', flow: row.flow, trial_ends_at: trialEnd, renews_at: row.kind === 'member' ? (trialEnd || renewsAt(row.plan)) : null, stripe_customer: row.stripe_customer, stripe_subscription: row.stripe_subscription });
+        if (prof) await sb.from('memberships').upsert({ ...((s.amount_total || 0) >= 500 ? { paid_at: new Date((s.created || Date.now() / 1000) * 1000).toISOString() } : {}), user_id: prof.id, kind: row.kind, plan: row.kind === 'member' ? row.plan : null, status: 'active', flow: row.flow, trial_ends_at: trialEnd, renews_at: row.kind === 'member' ? (trialEnd || renewsAt(row.plan)) : null, stripe_customer: row.stripe_customer, stripe_subscription: row.stripe_subscription, started_at: new Date((s.created || Date.now() / 1000) * 1000).toISOString() });
+        if (prof && row.kind === 'member') {
+          const w = await welcome.sendWelcome(sb, { email, userId: prof.id, flow: row.flow, plan: row.plan, paid: s.amount_total || 0, startedAt: new Date((s.created || Date.now() / 1000) * 1000).toISOString() });
+          console.log('[webhook] welcome', email, JSON.stringify(w));
+        }
       }
     } else if (event.type === 'invoice.paid' && sb) {
       const inv = event.data.object, subId = subOf(inv);
