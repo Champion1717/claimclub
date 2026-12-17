@@ -20,11 +20,11 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - uses: android-actions/setup-android@v3
       - name: Build release bundle
         working-directory: android
         run: |
           chmod +x gradlew
+          echo "sdk.dir=$ANDROID_HOME" > local.properties   # the runner ships the Android SDK
           ./gradlew --no-daemon bundleRelease
       - name: Sign with the upload key
         env:
