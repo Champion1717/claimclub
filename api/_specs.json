@@ -27661,5 +27661,92 @@
    "if_none": ""
   },
   "start_note": "You file this one yourself on the official site; we guide you step by step. Payments under $10 are not sent."
+ },
+ {
+  "id": "gunton",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://forms.ksacms.com/efiling/fr/tform/newell_v_guntoncorporation_claimform/new?form-version=1",
+  "admin": "Kroll Settlement Administration LLC",
+  "deadline": "2027-02-04",
+  "minutes": 0,
+  "needs": [
+   {
+    "k": "called_phone",
+    "kind": "text",
+    "label": "What phone number got the calls or texts?",
+    "help": "The home or business number Gunton called or texted.",
+    "ph": "(555) 123-4567",
+    "opts": [],
+    "optional": false,
+    "unsure": ""
+   }
+  ],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "Class Member ID",
+    "src": "need:class_member_id"
+   },
+   {
+    "field": "Name",
+    "src": "name"
+   },
+   {
+    "field": "Mailing address",
+    "src": "address"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "Phone number that received the calls or texts",
+    "src": "need:called_phone"
+   },
+   {
+    "field": "Payment method",
+    "src": "payout"
+   },
+   {
+    "field": "Payment details",
+    "src": "payout_handle"
+   },
+   {
+    "field": "Signature",
+    "src": "signature"
+   }
+  ],
+  "va_notes": "Newell v. Gunton Corporation, No. GD-26-006545. Official site gccontractortcpasettlement.com. Kroll, (833) 453-1922, P.O. Box 5324, New York, NY 10150-5324. Class period Oct 24, 2021 to Oct 7, 2026. The claim form itself could not be opened on Dec 17, so check its fields first. The notices carry a Class Member ID and the form probably asks for it; if the member has none, contact Kroll before filing and use Needs info. Opt-out Jan 25, 2027, final hearing Feb 23, 2027.",
+  "member_note": "",
+  "confidence": "medium",
+  "about": "Gunton Corporation is accused of calling or texting numbers on the National Do Not Call Registry, and of calling business numbers with an artificial or recorded voice. The $5.2 million settlement is estimated to pay about $35 per person (the amount may change).",
+  "who": "People in the U.S. who, between October 24, 2021 and October 7, 2026, got more than one call or text from Gunton on a home number on the National Do Not Call Registry, or got a Gunton call with an artificial or recorded voice on a business number.",
+  "qualify": [
+   {
+    "q": "Between October 2021 and October 2026, did Gunton call or text your home number more than once while it was on the Do Not Call Registry, or call your business number with a recorded voice?",
+    "help": "Either one counts. Calls made for Gunton by another company count too."
+   }
+  ],
+  "notice": {
+   "mode": "optional",
+   "from": "the Gunton settlement administrator (Kroll)",
+   "looks": "An email or postcard about the Gunton TCPA settlement, with a Class Member ID or Claim ID.",
+   "fields": [
+    {
+     "k": "class_member_id",
+     "label": "Class Member ID",
+     "ph": "ABC123456"
+    }
+   ],
+   "if_none": "You can still send this to us. The form may ask for an ID. If it does, we will check with the administrator and let you know."
+  },
+  "start_note": "We fill in the official claim form with your info and send you the claim ID."
  }
 ]
