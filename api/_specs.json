@@ -10955,8 +10955,8 @@
  },
  {
   "id": "brandt",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.brandtequitiessettlement.com/",
   "admin": "Simpluris",
   "deadline": "2026-12-17",
@@ -21348,8 +21348,8 @@
  },
  {
   "id": "servicespot",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.servicespotsettlement.com/",
   "admin": "Epiq (Service Spot Settlement, P.O. Box 2110, Portland, OR 97208-2110)",
   "deadline": "2026-12-17",
@@ -27748,5 +27748,212 @@
    "if_none": "You can still send this to us. The form may ask for an ID. If it does, we will check with the administrator and let you know."
   },
   "start_note": "We fill in the official claim form with your info and send you the claim ID."
+ },
+ {
+  "id": "drsi",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://designedreceivablesettlement.com/Login",
+  "admin": "Epiq",
+  "deadline": "2027-02-08",
+  "minutes": 0,
+  "needs": [
+   {
+    "k": "losses",
+    "kind": "longtext",
+    "label": "Did you lose any money because of the breach?",
+    "help": "List each cost with the date, amount and what it was for, like a credit freeze fee or a fraud charge you did not get back. Leave blank if none.",
+    "ph": "March 2, 2024, $35, credit freeze fee",
+    "opts": [],
+    "optional": true,
+    "unsure": ""
+   },
+   {
+    "k": "loss_docs",
+    "kind": "upload",
+    "label": "Upload receipts for the money you lost",
+    "help": "Optional. Receipts, bank statements or bills that show each cost caused by the breach. Skip this if you had no costs.",
+    "ph": "",
+    "opts": [],
+    "optional": true,
+    "unsure": ""
+   }
+  ],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "Unique ID",
+    "src": "need:unique_id"
+   },
+   {
+    "field": "PIN",
+    "src": "need:pin"
+   },
+   {
+    "field": "Name",
+    "src": "name"
+   },
+   {
+    "field": "Mailing address",
+    "src": "address"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "Pro rata cash payment",
+    "src": "fixed:Yes"
+   },
+   {
+    "field": "Documented losses",
+    "src": "need:losses"
+   },
+   {
+    "field": "Document uploads",
+    "src": "need:loss_docs"
+   },
+   {
+    "field": "Credit monitoring",
+    "src": "fixed:Opt in"
+   },
+   {
+    "field": "Payment method",
+    "src": "payout"
+   },
+   {
+    "field": "Payment details",
+    "src": "payout_handle"
+   },
+   {
+    "field": "Signature",
+    "src": "signature"
+   },
+   {
+    "field": "Date",
+    "src": "today"
+   }
+  ],
+  "va_notes": "Medley, et al. v. Designed Receivable Solutions, Inc., No. CV-25-003643 (Stanislaus County Superior Court, CA). Official site designedreceivablesettlement.com, Epiq, 1-877-417-7384, P.O. Box 2776, Portland, OR 97208-2776. Login needs the 10-character Unique ID and 4-digit PIN from the Postcard Notice. Benefits: documented losses up to $2,500, pro rata cash (estimated $50), extra $150 for California residents (CCPA), 1 year credit monitoring. Final approval hearing Feb 26, 2027.",
+  "member_note": "",
+  "confidence": "medium",
+  "about": "Designed Receivable Solutions (DRSI), a healthcare billing company, had a data incident in which people's personal information may have been accessible. The $1.2 million settlement pays an estimated $50 cash, up to $2,500 for money you lost, an extra $150 for California residents, and free credit monitoring.",
+  "who": "Residents of the United States whose personal information was potentially accessible during the DRSI data incident.",
+  "qualify": [
+   {
+    "q": "Did you get a postcard, letter or email saying your information was part of the Designed Receivable Solutions (DRSI) data incident?",
+    "help": "The settlement postcard has a Unique ID and PIN on it."
+   }
+  ],
+  "notice": {
+   "mode": "required",
+   "from": "the DRSI settlement administrator (Epiq)",
+   "looks": "A postcard about the DRSI Data Incident Settlement, with a Unique ID (10 letters and numbers) and a 4-digit PIN.",
+   "fields": [
+    {
+     "k": "unique_id",
+     "label": "Unique ID",
+     "ph": "AB12CD34EF"
+    },
+    {
+     "k": "pin",
+     "label": "PIN",
+     "ph": "4821"
+    }
+   ],
+   "if_none": "This form needs the Unique ID and PIN, so only people who got the postcard can file. If you lost yours, the administrator can resend it."
+  },
+  "start_note": "We fill in the official claim form with your saved info and send you the claim ID."
+ },
+ {
+  "id": "spokeo",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://namesearchclassaction.com/form/claim/",
+  "admin": "Settlement Administrator (Kellman v. Spokeo)",
+  "deadline": "2027-02-01",
+  "minutes": 0,
+  "needs": [],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "LoginID",
+    "src": "need:login_id"
+   },
+   {
+    "field": "PIN",
+    "src": "need:pin"
+   },
+   {
+    "field": "Name",
+    "src": "name"
+   },
+   {
+    "field": "Mailing address",
+    "src": "address"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Payment method (ACH, Venmo, Zelle, check)",
+    "src": "payout"
+   },
+   {
+    "field": "Payment details",
+    "src": "payout_handle"
+   },
+   {
+    "field": "Signature",
+    "src": "signature"
+   },
+   {
+    "field": "Date",
+    "src": "today"
+   }
+  ],
+  "va_notes": "Kellman, et al. v. Spokeo, Inc., No. 3:21-cv-08976 (N.D. Cal., Judge Orrick). Official site namesearchclassaction.com, (833) 296-0833, P.O. Box 25226, Santa Ana, CA 92799. Form needs the LoginID and PIN from the notice; without them the member contacts the administrator with full name and mailing address. Only the Damages Class gets cash (profile viewed right before a subscription purchase, periods end July 10, 2026). Estimates by state: AL $123-184, CA $135-202, IL $37-56, IN $8-12, LA $8-12, NV $10-14, OH $499-748, SD $17-26, WA $22-33, paid in about three installments. Final approval hearing Mar 31, 2027.",
+  "member_note": "",
+  "confidence": "medium",
+  "about": "Spokeo is accused of using people's names and home addresses in free teaser profiles to sell subscriptions. The $10 million settlement pays people in nine states whose profile was viewed right before someone bought a Spokeo subscription. Estimated payments range from about $8 to $748 depending on your state.",
+  "who": "Residents of Alabama, California, Illinois, Indiana, Louisiana, Nevada, Ohio, South Dakota or Washington whose Spokeo.com teaser profile with their name and home address was viewed by a user right before that user bought a Spokeo subscription.",
+  "qualify": [
+   {
+    "q": "Did you get a notice (email or postcard) about the Spokeo name search settlement with a LoginID and PIN?",
+    "help": "Only people Spokeo's records show can get cash, and they were sent a notice."
+   }
+  ],
+  "notice": {
+   "mode": "required",
+   "from": "the Spokeo settlement administrator",
+   "looks": "An email or postcard about Kellman v. Spokeo (namesearchclassaction.com), with a LoginID and PIN.",
+   "fields": [
+    {
+     "k": "login_id",
+     "label": "LoginID",
+     "ph": "SPK-123456"
+    },
+    {
+     "k": "pin",
+     "label": "PIN",
+     "ph": "4821"
+    }
+   ],
+   "if_none": "This form needs the LoginID and PIN. If you think you qualify but have no notice, the administrator can look you up by your full name and mailing address."
+  },
+  "start_note": "We fill in the official claim form with your saved info and send you the claim ID."
  }
 ]
