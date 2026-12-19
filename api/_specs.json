@@ -11074,8 +11074,8 @@
  },
  {
   "id": "ardent",
-  "type": "self",
-  "filer": "member",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.ardentkronoswagesettlement.com/",
   "admin": "ILYM Group, Inc.",
   "deadline": "2026-12-18",
@@ -11274,8 +11274,8 @@
  },
  {
   "id": "shadestore",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.epoasettlementtssl.com/",
   "admin": "Simpluris",
   "deadline": "2026-12-18",
@@ -27955,5 +27955,105 @@
    "if_none": "This form needs the LoginID and PIN. If you think you qualify but have no notice, the administrator can look you up by your full name and mailing address."
   },
   "start_note": "We fill in the official claim form with your saved info and send you the claim ID."
+ },
+ {
+  "id": "quatrro",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://quatrrodatasettlement.com/form/claim",
+  "admin": "Simpluris",
+  "deadline": "2027-02-03",
+  "minutes": 0,
+  "needs": [
+   {
+    "k": "loss_docs",
+    "kind": "upload",
+    "label": "Did you lose money because of the breach? Upload proof here.",
+    "help": "Only if you paid for something because of the breach since November 11, 2025, like fraud charges or a credit freeze. Bank statements or receipts work. Skip this and we pick the cash payment that needs no proof.",
+    "ph": "",
+    "opts": [],
+    "optional": true,
+    "unsure": ""
+   }
+  ],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "Login ID",
+    "src": "need:login_id"
+   },
+   {
+    "field": "PIN",
+    "src": "need:notice_pin"
+   },
+   {
+    "field": "Name",
+    "src": "name"
+   },
+   {
+    "field": "Mailing address",
+    "src": "address"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "Benefit choice",
+    "src": "fixed:alternative cash payment plus credit monitoring (documented losses only if need:loss_docs uploaded)"
+   },
+   {
+    "field": "Loss itemization and uploads",
+    "src": "need:loss_docs"
+   },
+   {
+    "field": "Payment method",
+    "src": "payout"
+   },
+   {
+    "field": "Payment details",
+    "src": "payout_handle"
+   },
+   {
+    "field": "Signature",
+    "src": "signature"
+   }
+  ],
+  "va_notes": "Kashanian v. Quatrro Business Support Services, No. 1:26-cv-01800-TWT (N.D. Ga.). Online form needs the Login ID and PIN from the notice; if lost, email info@QuatrroDataSettlement.com with full name and mailing address. Simpluris site, may show reCAPTCHA. Pick the alternative cash payment (no proof) plus 2 years of CyEx credit monitoring unless the member uploaded third-party proof of losses (up to $3,000, Nov 11 2025 to Feb 3 2027).",
+  "member_note": "",
+  "confidence": "medium",
+  "about": "Quatrro, a company that does back-office work for other businesses, had a data breach in November 2025 that exposed personal information of its clients' employees and vendors. The $2.08 million settlement pays an equal cash share with no proof needed, or up to $3,000 if you can show losses, and everyone gets 2 years of free credit monitoring.",
+  "who": "US residents whose personal information may have been affected by the Quatrro data incident.",
+  "qualify": [
+   {
+    "q": "Did you get a letter or email saying your information may have been part of the Quatrro data incident?",
+    "help": ""
+   }
+  ],
+  "notice": {
+   "mode": "required",
+   "from": "the Quatrro data incident settlement administrator (Simpluris)",
+   "looks": "A letter or email about the Quatrro Data Incident Settlement with a Login ID and PIN.",
+   "fields": [
+    {
+     "k": "login_id",
+     "label": "Login ID",
+     "ph": "ABC123456"
+    },
+    {
+     "k": "notice_pin",
+     "label": "PIN",
+     "ph": "A1B2C3"
+    }
+   ],
+   "if_none": "This form needs the Login ID and PIN, so only people who got a notice can file. If you think you should have one, we can ask the administrator to resend it."
+  },
+  "start_note": "We pick the cash payment that needs no proof plus free credit monitoring, file it, and send you the claim ID."
  }
 ]
