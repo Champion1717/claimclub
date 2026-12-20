@@ -522,3 +522,6 @@ The Claude Design artifact is slug `e219f7fe-a396-4a66-8f6e-c6857c0cf8e8`. After
 ## Google Play reviewer login (Dec 16 2026)
 - Play reviewers can't read emailed codes, so the account `playreview@claimclub.io` signs in on the normal Log in screen with a fixed 6-digit code. The member app (make.py `sendCode`/`verifyCode`, patched into d/ and m/app.html) skips the email for that address and posts to `/api/review-login`, which checks the code against the Vercel env var `REVIEW_CODE` (6 digits, set by Henry, never in the repo) and returns a session. Without `REVIEW_CODE` it refuses (503). Only that one email can sign in this way.
 - First sign-in creates the account with a Priority membership in status `test` (no Stripe). It shows in /admin like any member; ignore it in numbers.
+
+## Offer F dropped (Dec 20 2026)
+- Henry: "let's drop the 49$ offer, it is no good." /check pools are now C/D 50/50 for everyone, and C only for the 55+ campaign (120252057767770361). A visitor holding an n cookie gets a new offer from their pool. `app_settings.offer_test.n` = false. Offer n stays in the code (checkout, Terms, admin), so `/check?offer=F` still previews it and existing n members are unaffected.
