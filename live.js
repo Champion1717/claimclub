@@ -30,6 +30,13 @@
     try{if(sessionStorage.getItem('st_'+sid))return;sessionStorage.setItem('st_'+sid,'1')}catch(e){}
     fbq('track','Purchase',{value:todayN(c),currency:'USD',predicted_ltv:ltvN(c)},{eventID:sid});
   }
+  // TikTok CompletePayment: once per Checkout Session, same rules as the Google Ads conversion.
+  function ttPurchase(c,kind,sid){
+    if(!sid||kind!=='member'||!trialPlan(c)||!window.ttq||typeof ttq.track!=='function')return;
+    try{if(sessionStorage.getItem('tt_'+sid))return;sessionStorage.setItem('tt_'+sid,'1')}catch(e){}
+    try{ttq.track('CompletePayment',{value:todayN(c),currency:'USD',content_type:'product',content_id:'membership'},{event_id:sid})}catch(e){}
+  }
+  function ttCheckout(c){try{if(window.ttq&&typeof ttq.track==='function'&&!TK&&!DEMO)ttq.track('InitiateCheckout',{value:todayN(c),currency:'USD',content_type:'product',content_id:'membership'})}catch(e){}}
   // Google Ads conversion "ClaimClub - Trial started ($2)": once per Checkout Session, flow B trial only.
   function adsPurchase(c,kind,sid){
     if(!sid||kind!=='member'||!trialPlan(c)||typeof window.gtag!=='function')return;
@@ -58,6 +65,7 @@
       if(!j.paid)throw new Error('not paid');
       metaPurchase(c,kind,sid);
       adsPurchase(c,kind,sid);
+      ttPurchase(c,kind,sid);
       c.setState({payState:'done',paid:kind});c.saveForApp();
       try{sessionStorage.removeItem(KEY)}catch(e){}
       if(c.finishPay)c.finishPay(kind);else setTimeout(function(){c.setState({pi:0,step:idx(c,kind==='member'?'perks':'bank')})},1300);
@@ -357,9 +365,9 @@
       var info=v.sheetInfo||{};
       v.payFee=function(){if(TK)fakePay(c,'fee');else sheet(c,'fee',info)};
       v.subscribe=function(){if(TK)fakePay(c,'member');else sheet(c,'member',info)};
-      v.trGo=function(){if(c.agreeSign&&!c.agreeSign())return;if(fbOk()&&!TK&&!DEMO)fbq('track','InitiateCheckout',{value:todayN(c),currency:'USD'},{eventID:uuid()});v.subscribe()};
+      v.trGo=function(){if(c.agreeSign&&!c.agreeSign())return;if(fbOk()&&!TK&&!DEMO)fbq('track','InitiateCheckout',{value:todayN(c),currency:'USD'},{eventID:uuid()});ttCheckout(c);v.subscribe()};
       // Offer G (Nov 21): Standard is free (no sheet); Fast and Priority open the payment sheet, charged today.
-      v.tgGo=function(){if(c.state.tier==='std'){c.tierGo();return}if(TK){c.state.agreeAll=true;if(c.agreeSign)c.agreeSign()}try{sessionStorage.removeItem('cc_std')}catch(e){}if(fbOk()&&!TK&&!DEMO)fbq('track','InitiateCheckout',{value:todayN(c),currency:'USD'},{eventID:uuid()});v.subscribe()};
+      v.tgGo=function(){if(c.state.tier==='std'){c.tierGo();return}if(TK){c.state.agreeAll=true;if(c.agreeSign)c.agreeSign()}try{sessionStorage.removeItem('cc_std')}catch(e){}if(fbOk()&&!TK&&!DEMO)fbq('track','InitiateCheckout',{value:todayN(c),currency:'USD'},{eventID:uuid()});ttCheckout(c);v.subscribe()};
       v.payNow=function(){go(c,c.state.buying||'fee')};
       v.payCard=v.payNow;
     }

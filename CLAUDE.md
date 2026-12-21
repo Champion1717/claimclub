@@ -525,3 +525,7 @@ The Claude Design artifact is slug `e219f7fe-a396-4a66-8f6e-c6857c0cf8e8`. After
 
 ## Offer F dropped (Dec 20 2026)
 - Henry: "let's drop the 49$ offer, it is no good." /check pools are now C/D 50/50 for everyone, and C only for the 55+ campaign (120252057767770361). A visitor holding an n cookie gets a new offer from their pool. `app_settings.offer_test.n` = false. Offer n stays in the code (checkout, Terms, admin), so `/check?offer=F` still previews it and existing n members are unaffected.
+
+## TikTok ads through Splyce (Dec 21 2026)
+- Splyce (splyceads.com) runs ClaimClub's TikTok ads. ClaimClub's business centers there (nicknamed ClaimClub 1 to 4): 7721803125006565377 (ClaimClub 1, holds the pixel), 7721802824132706356, 7721803172284760065, 7721803479001366580, one ad account each. The Splyce Destination "ClaimClub" (https://www.claimclub.io/claim?utm_source=tiktok&utm_medium=paid, cloak off) is paired with those 4 for Autopilot.
+- TikTok pixel DCKLSQRC77UDBH7O3MM0 ("ClaimClub", optimizes for Purchase / CompletePayment) loads next to the older DC1JPCJC77U6OQMID8CG in `site/pixel.html` (same skip rules). Events: InitiateCheckout when the payment sheet opens (`ttCheckout()` in live.js, `initCheckout()` in flowc_live.js) and CompletePayment once per Checkout Session with value = charged today and event_id = session id (`ttPurchase()` in live.js, `purchased()` in flowc_live.js). No server-side TikTok Events API yet.
