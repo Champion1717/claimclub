@@ -1,8 +1,8 @@
 [
  {
   "id": "apple",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.smartphoneaisettlement.com",
   "admin": "Verita Global, LLC",
   "deadline": "2026-12-21",
@@ -1279,7 +1279,7 @@
  },
  {
   "id": "bright",
-  "type": "auto",
+  "type": "closed",
   "filer": "none",
   "form_url": "https://www.brightlendingsettlement.com/",
   "admin": "American Legal Claim Services, LLC",
@@ -2139,8 +2139,8 @@
  },
  {
   "id": "renal",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.ircsettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-21",
@@ -2419,8 +2419,8 @@
  },
  {
   "id": "connectamerica",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://forms.ksacms.com/efiling/fr/eform/felix_v_connectamericallc_claimform/new?form-version=1&fr-wizard-page=section-1",
   "admin": "Kroll Settlement Administration",
   "deadline": "2026-12-21",
@@ -11473,8 +11473,8 @@
  },
  {
   "id": "asure",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.asurebipasettlement.com/",
   "admin": "Simpluris",
   "deadline": "2026-12-21",
@@ -11554,8 +11554,8 @@
  },
  {
   "id": "etairos",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://etairoshealthsettlement.com/",
   "admin": "Simpluris",
   "deadline": "2026-12-21",
@@ -11690,8 +11690,8 @@
  },
  {
   "id": "auxilio",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://hospitalespanolauxiliosettlement.com/",
   "admin": "Kroll Settlement Administration",
   "deadline": "2026-12-21",
@@ -11799,8 +11799,8 @@
  },
  {
   "id": "ecsi",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.datasettlementecsi.com/submit-claim",
   "admin": "Angeion Group",
   "deadline": "2026-12-21",
@@ -11909,8 +11909,8 @@
  },
  {
   "id": "benworth",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://benworthdatasettlement.com/",
   "admin": "Simpluris",
   "deadline": "2026-12-21",
@@ -18074,8 +18074,8 @@
  },
  {
   "id": "kroger",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.krogersavingsclubsettlement.com/submit-claim",
   "admin": "Angeion Group",
   "deadline": "2026-12-21",
@@ -21443,8 +21443,8 @@
  },
  {
   "id": "telmate",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.telmatedatabreachsettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-21",
@@ -28055,5 +28055,113 @@
    "if_none": "This form needs the Login ID and PIN, so only people who got a notice can file. If you think you should have one, we can ask the administrator to resend it."
   },
   "start_note": "We pick the cash payment that needs no proof plus free credit monitoring, file it, and send you the claim ID."
+ },
+ {
+  "id": "disa",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://forms.ksacms.com/efiling/fr/eform/bachman_v_disa_claimform/new",
+  "admin": "Kroll",
+  "deadline": "2027-01-25",
+  "minutes": 0,
+  "needs": [
+   {
+    "k": "losses",
+    "kind": "longtext",
+    "label": "Did you lose any money because of the breach?",
+    "help": "List each cost with the date, amount and what it was for, like a fraud charge you did not get back. Leave blank if none.",
+    "ph": "March 2, 2024, $35, credit freeze fee",
+    "opts": [],
+    "optional": true,
+    "unsure": ""
+   },
+   {
+    "k": "loss_docs",
+    "kind": "upload",
+    "label": "Upload receipts for the money you lost",
+    "help": "Optional. Receipts, bank or card statements or bills that show each cost. A note you wrote yourself is not enough. Skip this if you had no costs.",
+    "ph": "",
+    "opts": [],
+    "optional": true,
+    "unsure": ""
+   }
+  ],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "Class Member ID (if asked)",
+    "src": "need:class_member_id"
+   },
+   {
+    "field": "Name",
+    "src": "name"
+   },
+   {
+    "field": "Mailing address",
+    "src": "address"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "Pro rata cash payment",
+    "src": "fixed:Yes"
+   },
+   {
+    "field": "Documented losses",
+    "src": "need:losses"
+   },
+   {
+    "field": "Document uploads",
+    "src": "need:loss_docs"
+   },
+   {
+    "field": "Payment method",
+    "src": "payout"
+   },
+   {
+    "field": "Payment details",
+    "src": "payout_handle"
+   },
+   {
+    "field": "Signature",
+    "src": "signature"
+   },
+   {
+    "field": "Date",
+    "src": "today"
+   }
+  ],
+  "va_notes": "Bachman v. DISA Global Solutions, Inc., Cause No. 2026-54282 (189th District Court, Harris County, TX). Official site disasettlement.com, Kroll case 83454, (833) 453-1860, P.O. Box 225391, New York, NY 10150-5391. Benefits: documented losses up to $2,500 (third-party proof needed), or an equal share of a $2.5M pro rata pool; 1 year credit monitoring is automatic (activation code in the email notice). The Kroll claim form could not be opened on Dec 22, so check its fields first; if it asks for a Class Member ID and the member has none, contact Kroll before filing and use Needs info. Online claims due 11:59 pm CT Jan 25, 2027. Final approval hearing Mar 2, 2027.",
+  "member_note": "",
+  "confidence": "medium",
+  "about": "DISA Global Solutions, a drug and background screening company, had a data incident in 2024 in which people's personal information may have been exposed. The settlement pays an equal share of a $2.5 million cash pool, or up to $2,500 for money you lost, and gives free credit monitoring.",
+  "who": "Living people in the United States who were sent notice by DISA that their personal information may have been in files affected by the data incident (February 9 to April 22, 2024).",
+  "qualify": [
+   {
+    "q": "Did you get a letter or email from DISA Global Solutions saying your information may have been part of its 2024 data incident?",
+    "help": "DISA does drug tests and background checks for employers."
+   }
+  ],
+  "notice": {
+   "mode": "optional",
+   "from": "the DISA settlement administrator (Kroll)",
+   "looks": "An email or postcard about the DISA data incident settlement, which may have a Class Member ID.",
+   "fields": [
+    {
+     "k": "class_member_id",
+     "label": "Class Member ID",
+     "ph": "ABC123456"
+    }
+   ],
+   "if_none": "You can still send this to us. If the form asks for an ID, we will check with the administrator and let you know."
+  }
  }
 ]
