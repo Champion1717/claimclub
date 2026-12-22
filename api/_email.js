@@ -42,7 +42,7 @@ async function sendClaimEmail({ to, userId, status, title, ref, note, amount, me
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM(), to: [to], subject: c.subject, html: html(c), reply_to: process.env.EMAIL_REPLY_TO || 'support@mail.claimclub.io' })
+      body: JSON.stringify({ from: FROM(), to: [to], subject: c.subject, html: html(c), reply_to: process.env.EMAIL_REPLY_TO || 'support@claimclub.io' })
     });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.message || ('Resend ' + r.status));
@@ -64,7 +64,7 @@ async function sendNotice({ to, userId, kind, c }) {
   try {
     const page = html(c).replace(SITE + '/login', c.ctaUrl || SITE + '/login').replace(/>Open your dashboard</, '>' + esc(c.cta || 'Open your dashboard') + '<');
     const r = await fetch('https://api.resend.com/emails', { method: 'POST', headers: { Authorization: 'Bearer ' + process.env.RESEND_API_KEY, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: FROM(), to: [to], reply_to: process.env.EMAIL_REPLY_TO || 'support@mail.claimclub.io', subject: c.subject, html: page }) });
+      body: JSON.stringify({ from: FROM(), to: [to], reply_to: process.env.EMAIL_REPLY_TO || 'support@claimclub.io', subject: c.subject, html: page }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(j.message || 'Resend error ' + r.status);
     log.provider_id = j.id; try { await db().from('email_log').insert(log); } catch (e) {}

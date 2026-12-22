@@ -128,12 +128,25 @@ async function weeklyReminders() {
   return sent;
 }
 
+// IndexNow: tell Bing and other IndexNow engines about every URL in the sitemap once a day (key file is written by site/build.py).
+const INDEXNOW_KEY = 'cd9885cc7f486e091ae0e743f54b63c7';
+async function indexNow() {
+  const site = 'https://www.claimclub.io';
+  const xml = await (await fetch(site + '/sitemap.xml')).text();
+  const urlList = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]).slice(0, 10000);
+  if (!urlList.length) return 0;
+  const r = await fetch('https://api.indexnow.org/indexnow', { method: 'POST', headers: { 'Content-Type': 'application/json; charset=utf-8' },
+    body: JSON.stringify({ host: 'www.claimclub.io', key: INDEXNOW_KEY, keyLocation: site + '/' + INDEXNOW_KEY + '.txt', urlList }) });
+  return r.status;
+}
+
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   const secret = process.env.CRON_SECRET, auth = req.headers.authorization || '', ua = String(req.headers['user-agent'] || '');
   const ok = secret ? auth === 'Bearer ' + secret : /vercel-cron/i.test(ua);
   if (!ok) return send(res, 401, { error: 'Not allowed' });
   let reminders = 0; try { reminders = await weeklyReminders(); } catch (e) { console.error('[cron] trial reminders', e.message); }
-  try { return send(res, 200, Object.assign(await run(), { reminders })); } catch (e) { return send(res, 500, { error: e.message }); }
+  let indexnow = 0; try { indexnow = await indexNow(); } catch (e) { console.error('[cron] indexnow', e.message); }
+  try { return send(res, 200, Object.assign(await run(), { reminders, indexnow })); } catch (e) { return send(res, 500, { error: e.message }); }
 };
 module.exports.run = run;
