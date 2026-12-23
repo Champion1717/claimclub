@@ -733,8 +733,8 @@
  },
  {
   "id": "knotts",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.knottsgreatamericasettlement.com/submit-claim",
   "admin": "Angeion Group",
   "deadline": "2026-12-22",
@@ -12023,8 +12023,8 @@
  },
  {
   "id": "efi",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.efidatasettlement.com/",
   "admin": "Simpluris",
   "deadline": "2026-12-22",
@@ -12155,8 +12155,8 @@
  },
  {
   "id": "trcstaffing",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://trcdatasettlement.com/",
   "admin": "Kroll Settlement Administration",
   "deadline": "2026-12-22",
@@ -26693,8 +26693,8 @@
  },
  {
   "id": "nevro",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.nevrocorpdataincidentsettlement.com/form/claim",
   "admin": "Simpluris",
   "deadline": "2026-12-22",
@@ -28163,5 +28163,139 @@
    ],
    "if_none": "You can still send this to us. If the form asks for an ID, we will check with the administrator and let you know."
   }
+ },
+ {
+  "id": "toyotacable",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://www.toyotaconnectorsettlement.com/Login",
+  "admin": "Epiq (Isenberg v. Toyota Settlement Administrator, PO Box 5356, Portland, OR 97228-5356)",
+  "deadline": "2028-03-27",
+  "minutes": 0,
+  "needs": [
+   {
+    "k": "vin",
+    "kind": "text",
+    "label": "What is your car's VIN?",
+    "help": "It is 17 letters and numbers on your registration, insurance card, or the lower corner of the windshield.",
+    "ph": "JTMRWRFV1KD012345",
+    "opts": [],
+    "optional": false,
+    "unsure": ""
+   },
+   {
+    "k": "repair_date",
+    "kind": "date",
+    "label": "When was the cable or connector repaired?",
+    "help": "Use the date on the repair bill. Only repairs paid before November 23, 2026 count.",
+    "ph": "2025-06-10",
+    "opts": [],
+    "optional": false,
+    "unsure": ""
+   },
+   {
+    "k": "repair_amount",
+    "kind": "number",
+    "label": "How much did you pay in total?",
+    "help": "Add repair, towing, storage and rental costs that came with this repair. Leave out anything Toyota already paid you back.",
+    "ph": "850",
+    "opts": [],
+    "optional": false,
+    "unsure": ""
+   },
+   {
+    "k": "repair_docs",
+    "kind": "upload",
+    "label": "Upload the repair bill and proof you paid",
+    "help": "The bill must show your name, VIN, repair date, what was fixed and the shop's name, address and phone. Add a receipt, card statement or canceled check showing what you paid. Add towing or rental receipts too if you have them.",
+    "ph": "",
+    "opts": [],
+    "optional": false,
+    "unsure": ""
+   }
+  ],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "Unique ID",
+    "src": "need:unique_id"
+   },
+   {
+    "field": "PIN",
+    "src": "need:pin"
+   },
+   {
+    "field": "Name",
+    "src": "name"
+   },
+   {
+    "field": "Mailing address",
+    "src": "address"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "VIN",
+    "src": "need:vin"
+   },
+   {
+    "field": "Repair date",
+    "src": "need:repair_date"
+   },
+   {
+    "field": "Total amount paid",
+    "src": "need:repair_amount"
+   },
+   {
+    "field": "Repair and payment documents",
+    "src": "need:repair_docs"
+   },
+   {
+    "field": "Signature",
+    "src": "signature"
+   }
+  ],
+  "va_notes": "Online filing needs the 10-character Unique ID and 4-digit PIN from the postcard. Without them the administrator gives them out by phone (1-877-327-7155) or email (info@ToyotaConnectorSettlement.com) with name, address and VIN. Only repairs not already reimbursed by Toyota and paid before Nov 23, 2026. Final approval hearing Feb 25, 2027; payments only after final approval. The 10-year warranty needs no claim (dealer inspection by Sep 30, 2028).",
+  "member_note": "We need your repair bill and the Unique ID and PIN from your postcard.",
+  "confidence": "medium",
+  "about": "Some Toyota and Lexus hybrids have a hybrid system cable and connector that can fail. The settlement pays back what owners spent on that repair (plus towing, storage and rental) and extends the cable warranty to 10 years.",
+  "who": "People in the US who owned or leased a covered Toyota or Lexus hybrid on August 19, 2026 and paid for a hybrid cable or connector repair before November 23, 2026.",
+  "qualify": [
+   {
+    "q": "Did you own or lease a 2019 to 2024 RAV4 Hybrid or RAV4 Prime, Highlander Hybrid, Sienna, Venza, Crown, Lexus NX 350h or 450h+, or Lexus RX 350h or 450h+?",
+    "help": "Highlander and Sienna count only as AWD hybrids. Model years differ by car: RAV4 Hybrid 2019 on, Highlander 2020 on, Crown and RX 350h 2023 on, RX 450h+ 2024."
+   },
+   {
+    "q": "Did you pay to fix the hybrid power cable or connector (or for towing or a rental because of it) before November 23, 2026?",
+    "help": "Only costs Toyota did not already pay you back."
+   }
+  ],
+  "notice": {
+   "mode": "required",
+   "from": "the Isenberg v. Toyota Settlement Administrator (Epiq)",
+   "looks": "A postcard about the Toyota Connector Settlement with a 10-character Unique ID and a 4-digit PIN.",
+   "fields": [
+    {
+     "k": "unique_id",
+     "label": "Unique ID",
+     "ph": "A1B2C3D4E5"
+    },
+    {
+     "k": "pin",
+     "label": "PIN",
+     "ph": "1234"
+    }
+   ],
+   "if_none": "This form needs the Unique ID and PIN from your postcard. If you lost it, the administrator can give them to you at 1-877-327-7155 with your name, address and VIN."
+  },
+  "start_note": "We fill in the official claim form with your repair details and send you the confirmation."
  }
 ]
