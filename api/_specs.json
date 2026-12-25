@@ -11151,8 +11151,8 @@
  },
  {
   "id": "fairmontfcu",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.ffcudatasettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-24",
@@ -12380,8 +12380,8 @@
  },
  {
   "id": "antigo",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.antigodatabreachsettlement.com/kubacki-v-antigo-claim-form-login/",
   "admin": "Atticus Administration",
   "deadline": "2026-12-24",
@@ -12517,8 +12517,8 @@
  },
  {
   "id": "cbiz",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://cbizdatabreachsettlement.com/form/claim/",
   "admin": "Simpluris",
   "deadline": "2026-12-24",
@@ -12631,8 +12631,8 @@
  },
  {
   "id": "coastdental",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://cdstcpasettlement.com/",
   "admin": "Analytics Consulting LLC",
   "deadline": "2026-12-24",
@@ -28297,5 +28297,165 @@
    "if_none": "This form needs the Unique ID and PIN from your postcard. If you lost it, the administrator can give them to you at 1-877-327-7155 with your name, address and VIN."
   },
   "start_note": "We fill in the official claim form with your repair details and send you the confirmation."
+ },
+ {
+  "id": "krave",
+  "type": "we",
+  "filer": "va",
+  "form_url": "https://www.claimsettlementportal.com/Surveys/krave/claims/other",
+  "admin": "RG/2 Claims Administration LLC",
+  "deadline": "2027-02-12",
+  "minutes": 0,
+  "needs": [
+   {
+    "k": "products",
+    "label": "Which Krave products did you buy?",
+    "help": "Pick every type you bought.",
+    "kind": "multi",
+    "opts": [
+     "Kratom powder",
+     "Kratom capsules",
+     "Kratom extract",
+     "Se7en 7-OH products",
+     "Krave Hydroxy 7-OH products"
+    ]
+   },
+   {
+    "k": "when_bought",
+    "label": "About when did you buy them?",
+    "help": "A rough year or range is fine, for example 2022 to 2024.",
+    "kind": "text",
+    "ph": "2022 to 2024"
+   },
+   {
+    "k": "where_bought",
+    "label": "Where did you buy them?",
+    "help": "Store name and city, or the website you ordered from.",
+    "kind": "text",
+    "ph": "Smoke shop, Austin TX"
+   },
+   {
+    "k": "receipts",
+    "label": "Receipts or bank statements (optional)",
+    "help": "With proof you can get back what you paid, up to $1,000, instead of $50. A photo of the product showing the lot number also works.",
+    "kind": "upload",
+    "optional": true
+   }
+  ],
+  "why_self": "",
+  "gather": [],
+  "steps": [],
+  "form_map": [
+   {
+    "field": "First name",
+    "src": "first"
+   },
+   {
+    "field": "Last name",
+    "src": "last"
+   },
+   {
+    "field": "Street address",
+    "src": "street"
+   },
+   {
+    "field": "City",
+    "src": "city"
+   },
+   {
+    "field": "State",
+    "src": "state"
+   },
+   {
+    "field": "ZIP",
+    "src": "zip"
+   },
+   {
+    "field": "Email",
+    "src": "email"
+   },
+   {
+    "field": "Phone",
+    "src": "phone"
+   },
+   {
+    "field": "Notice ID (email notice route only)",
+    "src": "need:notice_id"
+   },
+   {
+    "field": "PIN (email notice route only)",
+    "src": "need:notice_pin"
+   },
+   {
+    "field": "Products purchased",
+    "src": "need:products"
+   },
+   {
+    "field": "Approximate purchase dates",
+    "src": "need:when_bought"
+   },
+   {
+    "field": "Place of purchase",
+    "src": "need:where_bought"
+   },
+   {
+    "field": "Tier choice (B $50 no proof, or C documented up to $1,000)",
+    "src": "fixed:Tier C if receipts were uploaded, else Tier B"
+   },
+   {
+    "field": "Proof of purchase upload (Tier C)",
+    "src": "need:receipts"
+   },
+   {
+    "field": "Payment method",
+    "src": "payout"
+   },
+   {
+    "field": "Payment details",
+    "src": "payout_handle"
+   },
+   {
+    "field": "Signature under penalty of perjury",
+    "src": "signature"
+   },
+   {
+    "field": "Submit",
+    "src": "fixed:Submit"
+   }
+  ],
+  "va_notes": "Members with a Notice ID and PIN file through claimsettlementportal.com/Surveys/krave/claims/direct; others use /claims/other. One Tier B claim per household. People who bought on Krave's own website are paid Tier A automatically; Tier B covers only their purchases made elsewhere. Check the portal fields the first time, they were not read during the daily check.",
+  "member_note": "",
+  "confidence": "medium",
+  "about": "This settlement covers people who bought Krave kratom and 7-OH products. It pays buyers $50 without proof, or back what they paid with proof.",
+  "who": "People in the U.S. who bought Krave kratom or Se7en or Krave Hydroxy 7-OH products from Feb 16, 2020 to Nov 13, 2026.",
+  "qualify": [
+   {
+    "q": "Did you buy Krave kratom powder, capsules or extract, or Se7en or Krave Hydroxy 7-OH products, in the U.S. between Feb 16, 2020 and Nov 13, 2026?",
+    "help": ""
+   },
+   {
+    "q": "Did you buy them for your own use, not to resell?",
+    "help": ""
+   }
+  ],
+  "notice": {
+   "mode": "optional",
+   "from": "the Krave settlement administrator (RG/2 Claims)",
+   "looks": "An email about the Krave kratom settlement with a Notice ID and PIN.",
+   "fields": [
+    {
+     "k": "notice_id",
+     "label": "Notice ID",
+     "ph": "KRV123456"
+    },
+    {
+     "k": "notice_pin",
+     "label": "PIN",
+     "ph": "123456"
+    }
+   ],
+   "if_none": "No problem. We can file without it."
+  },
+  "start_note": "We file the $50 claim, or the documented claim if you upload receipts, and send you the claim ID."
  }
 ]
