@@ -1,0 +1,14 @@
+{
+  "name": "claimclub-ios",
+  "private": true,
+  "description": "Claimclub iPhone app shell (Capacitor). Opens www.claimclub.io; see README.md.",
+  "dependencies": {
+    "@capacitor/core": "^9.2.0",
+    "@capacitor/ios": "^9.2.0",
+    "@capacitor/push-notifications": "^9.0.0",
+    "@capacitor/splash-screen": "^9.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.0"
+  }
+}

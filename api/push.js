@@ -1,5 +1,6 @@
 // /api/push (Dec 17 2026). GET -> { publicKey }. POST (signed in, Bearer token):
 //   { action: 'subscribe', sub: PushSubscription JSON, platform } saves this device for the member,
+//   { action: 'subscribe', platform: 'ios', apns: device token } saves an iPhone (iPhone app, Dec 28 2026),
 //   { action: 'unsubscribe', endpoint } removes it,
 //   { action: 'test' } (admins only) sends a test alert to the admin's own devices.
 const { db, userFrom, readJson, send } = require('./_db');
@@ -19,6 +20,13 @@ module.exports = async (req, res) => {
     const user = await userFrom(req);
     if (!user) return send(res, 401, { error: 'Sign in first' });
     const b = await readJson(req), sb = db();
+    if (b.action === 'subscribe' && b.platform === 'ios') {
+      // iPhone app: the APNs device token (hex) from the app, kept as endpoint 'apns:<token>' (no web push keys).
+      if (typeof b.apns !== 'string' || !/^[0-9a-f]{64,200}$/i.test(b.apns)) return send(res, 400, { error: 'Bad device token' });
+      const { error } = await sb.from('push_subscriptions').upsert({ user_id: user.id, endpoint: 'apns:' + b.apns.toLowerCase(), p256dh: '', auth: '', platform: 'ios' }, { onConflict: 'endpoint' });
+      if (error) return send(res, 500, { error: 'Could not save' });
+      return send(res, 200, { ok: true });
+    }
     if (b.action === 'subscribe') {
       const s = b.sub || {}, k = s.keys || {};
       if (typeof s.endpoint !== 'string' || !/^https:\/\//.test(s.endpoint) || s.endpoint.length > 1000 || typeof k.p256dh !== 'string' || typeof k.auth !== 'string' || k.p256dh.length > 200 || k.auth.length > 100)

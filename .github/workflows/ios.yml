@@ -1,0 +1,102 @@
+# Claimclub iPhone app build (Dec 28 2026). Runs only when started on purpose, because Mac runners use paid minutes:
+# from Actions > iOS app build > Run workflow (once this file is on main), or by a push to branch ios-app whose commit
+# message contains [ios build] (or [ios upload] to also send it to App Store Connect). Any other push is skipped at no cost. Builds ios-app/ (Capacitor) on a GitHub Mac, signs it with the
+# App Store Connect API key in the repository secrets, and either keeps the .ipa as a download (upload off) or sends it
+# to App Store Connect / TestFlight (upload on; the app record must exist first). It never submits for App Review.
+# Secrets: ASC_KEY_P8 (whole .p8 text), ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID.
+name: iOS app build
+on:
+  push:
+    branches: [ios-app]
+    paths: ['ios-app/**', '.github/workflows/ios.yml']
+  workflow_dispatch:
+    inputs:
+      upload:
+        description: Upload the build to App Store Connect (TestFlight). Needs the app record in App Store Connect.
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: ios-build
+  cancel-in-progress: false
+jobs:
+  build:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[ios build]') || contains(github.event.head_commit.message, '[ios upload]') }}
+    runs-on: macos-26
+    timeout-minutes: 25
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+    steps:
+      - name: Check the Apple secrets are set
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          for v in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+            if [ -z "${!v}" ]; then echo "::error::Repository secret $v is missing"; exit 1; fi
+          done
+      - uses: actions/checkout@v4
+      - uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: latest-stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Capacitor and copy the app config
+        working-directory: ios-app
+        run: |
+          npm ci --no-audit --no-fund
+          npx cap sync ios
+      - name: Write the API key file
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/keys"
+          printf '%s\n' "$ASC_KEY_P8" > "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8"
+      - name: Build and sign (archive)
+        working-directory: ios-app/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
+            archive | tail -n 200
+          test -d "$RUNNER_TEMP/App.xcarchive"
+      - name: Export (and upload when asked)
+        env:
+          UPLOAD_MSG: ${{ contains(github.event.head_commit.message, '[ios upload]') }}
+        run: |
+          DEST=export
+          if [ "${{ inputs.upload }}" = "true" ] || [ "$UPLOAD_MSG" = "true" ]; then DEST=upload; fi
+          echo "DEST=$DEST" >> "$GITHUB_ENV"
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>$DEST</string>
+            <key>teamID</key><string>$APPLE_TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" -exportPath "$RUNNER_TEMP/export" \
+            -allowProvisioningUpdates \
+            -authenticationKeyPath "$RUNNER_TEMP/keys/AuthKey_$ASC_KEY_ID.p8" \
+            -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      - name: Keep the .ipa
+        if: ${{ env.DEST == 'export' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: claimclub-ios-${{ github.run_number }}
+          path: ${{ runner.temp }}/export/*.ipa
+          retention-days: 14
+      - name: Remove the key file
+        if: always()
+        run: rm -rf "$RUNNER_TEMP/keys"

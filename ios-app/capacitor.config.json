@@ -1,0 +1,20 @@
+{
+  "appId": "io.claimclub.app",
+  "appName": "Claimclub",
+  "webDir": "www",
+  "server": {
+    "url": "https://www.claimclub.io/?utm_source=ios",
+    "allowNavigation": ["claimclub.io", "www.claimclub.io"],
+    "errorPath": "offline.html"
+  },
+  "ios": {
+    "appendUserAgent": "ClaimclubiOS/1.0",
+    "contentInset": "never",
+    "scheme": "Claimclub",
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 600, "backgroundColor": "#FFFFFF", "showSpinner": false },
+    "PushNotifications": { "presentationOptions": ["badge", "sound", "alert"] }
+  }
+}
