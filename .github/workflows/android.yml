@@ -32,6 +32,7 @@ jobs:
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          UPLOAD_FP: 7C:64:A6:06:AC:21:0C:37:A3:15:00:01:25:64:1C:A1:A3:62:32:8D:95:E2:DE:88:CF:17:DB:8F:C5:4C:E3:B9
         run: |
           AAB=android/app/build/outputs/bundle/release/app-release.aab
           mkdir -p out
@@ -44,6 +45,11 @@ jobs:
           jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/upload.keystore" \
             -storepass "$KS_PASS" -keypass "${KEY_PASS:-$KS_PASS}" "$AAB" "$KEY_ALIAS"
           jarsigner -verify "$AAB" | tail -1
+          # Must be the same upload key as version 1 (fingerprint in site/pwa/assetlinks.json), or Play refuses the upload.
+          FP=$(keytool -printcert -jarfile "$AAB" | grep -m1 'SHA256:' | awk '{print $2}')
+          echo "Signed with certificate SHA-256: $FP"
+          if [ "$FP" != "$UPLOAD_FP" ]; then echo "::error::Not the version 1 upload key (expected $UPLOAD_FP)"; exit 1; fi
+          echo "Matches the version 1 upload key."
           cp "$AAB" out/claimclub-v2-1.1.0.aab
           rm -f "$RUNNER_TEMP/upload.keystore"
       - uses: actions/upload-artifact@v4
