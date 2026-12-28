@@ -10,6 +10,8 @@ on:
     branches: [android-alt-billing, main]
     paths: ['android/**', '.github/workflows/android.yml']
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -52,6 +54,17 @@ jobs:
           echo "Matches the version 1 upload key."
           cp "$AAB" out/claimclub-v2-1.1.0.aab
           rm -f "$RUNNER_TEMP/upload.keystore"
+      # Keeps a copy of a signed bundle on the branch android-builds, so it can be fetched with git (and uploaded to Play).
+      - name: Save the signed bundle to the android-builds branch
+        if: hashFiles('out/claimclub-v2-1.1.0.aab') != ''
+        run: |
+          cp out/claimclub-v2-1.1.0.aab "$RUNNER_TEMP/b.aab"
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git fetch origin android-builds && git checkout -B android-builds origin/android-builds || git checkout --orphan android-builds
+          git rm -rq --cached . 2>/dev/null || true
+          mkdir -p builds && cp "$RUNNER_TEMP/b.aab" builds/claimclub-v2-1.1.0.aab
+          git add builds/claimclub-v2-1.1.0.aab
+          git commit -qm "Signed Android bundle from ${GITHUB_SHA::7} (run $GITHUB_RUN_ID)" && git push -q origin android-builds
       - uses: actions/upload-artifact@v4
         with:
           name: claimclub-android
