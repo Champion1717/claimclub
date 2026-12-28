@@ -1,6 +1,6 @@
 // POST /api/webhook  Stripe webhook. Verifies the signature, records the purchase and keeps the membership in sync.
 // Events to send from Stripe: checkout.session.completed, invoice.paid, invoice.payment_failed,
-// customer.subscription.updated, customer.subscription.deleted.
+// customer.subscription.updated, customer.subscription.deleted, and charge.refunded (Android app purchases, see gplay()).
 const Stripe = require('stripe');
 const raw = (req) => new Promise((r) => { const c = []; req.on('data', (x) => c.push(x)); req.on('end', () => r(Buffer.concat(c))); });
 // Newer Stripe API versions moved invoice.subscription under invoice.parent.
@@ -12,6 +12,53 @@ async function memberFor(sb, subId) {
   if (!m) return {};
   const { data: p } = await sb.from('profiles').select('email').eq('id', m.user_id).maybeSingle();
   return { m, email: p && p.email };
+}
+
+// Google Play alternative billing (Dec 17 2026): purchases made inside the Android app carry a gp_token (api/checkout.js).
+// Each of their payments, renewals and refunds is reported to Google here (api/_gplay.js). Website purchases have no
+// token and are skipped. Needs these Stripe webhook events: checkout.session.completed, invoice.paid, charge.refunded.
+async function piOfInvoice(stripe, inv) {
+  const direct = inv.payment_intent || (inv.payments && inv.payments.data && inv.payments.data[0] && inv.payments.data[0].payment && inv.payments.data[0].payment.payment_intent);
+  if (direct) return typeof direct === 'string' ? direct : direct.id;
+  try { const l = await stripe.invoicePayments.list({ invoice: inv.id, limit: 1 }); const p = l.data[0] && l.data[0].payment; return p && p.payment_intent ? (typeof p.payment_intent === 'string' ? p.payment_intent : p.payment_intent.id) : null; } catch (e) { return null; }
+}
+const taxOf = (inv) => inv.tax != null ? inv.tax : (inv.total_taxes || []).reduce((a, t) => a + (t.amount || 0), 0);
+async function gplay(stripe, event) {
+  const gp = require('./_gplay');
+  const o = event.data.object;
+  if (event.type === 'checkout.session.completed' && o.mode === 'payment') {
+    const token = gp.tokenFrom(o.metadata);
+    if (!token) return;
+    const id = gp.txId(o.id), tax = (o.total_details && o.total_details.amount_tax) || 0;
+    const ok = await gp.report({ kind: 'once', id, token, preTax: (o.amount_total || 0) - tax, tax, time: o.created });
+    if (o.payment_intent) await stripe.paymentIntents.update(typeof o.payment_intent === 'string' ? o.payment_intent : o.payment_intent.id, { metadata: { gp_tx: id, gp_reported: ok ? '1' : '0' } });
+  } else if (event.type === 'invoice.paid') {
+    const subId = subOf(o);
+    if (!subId) return;
+    const sub = await stripe.subscriptions.retrieve(subId), md = sub.metadata || {};
+    const token = gp.tokenFrom(md);
+    if (!token && !md.gp_tx) return;
+    const id = gp.txId(o.id), tax = taxOf(o), preTax = (o.amount_paid || 0) - tax;
+    const time = (o.status_transitions && o.status_transitions.paid_at) || o.created;
+    if (md.gp_tx === id) return; // this invoice was the first payment and is already reported
+    let ok;
+    if (!md.gp_tx) {
+      // First payment of the subscription ($0 or $2 trial start, or the full price for offer n).
+      ok = await gp.report({ kind: 'initial', id, token, preTax, tax, time });
+      await stripe.subscriptions.update(subId, { metadata: { gp_tx: id } });
+    } else {
+      ok = await gp.report({ kind: 'renewal', id, initialId: md.gp_tx, preTax, tax, time });
+    }
+    const pi = await piOfInvoice(stripe, o);
+    if (pi) await stripe.paymentIntents.update(pi, { metadata: { gp_tx: id, gp_reported: ok ? '1' : '0' } });
+  } else if (event.type === 'charge.refunded') {
+    if (!o.payment_intent) return;
+    const pi = await stripe.paymentIntents.retrieve(typeof o.payment_intent === 'string' ? o.payment_intent : o.payment_intent.id);
+    const id = pi.metadata && pi.metadata.gp_tx;
+    if (!id) return;
+    const before = (event.data.previous_attributes && event.data.previous_attributes.amount_refunded) || 0;
+    await gp.refund({ id, cents: (o.amount_refunded || 0) - before, full: (o.amount_refunded || 0) >= (o.amount || 0) });
+  }
 }
 
 module.exports = async (req, res) => {
@@ -27,6 +74,7 @@ module.exports = async (req, res) => {
   const { sendMetaEvent } = require('./_meta');
   const { flowFor, trialEndFor, renewFor, TRIAL_DAYS } = require('./_offers');
   const LTV = (plan, flow) => (plan === '1w' ? 4.99 * 8 : plan === '1mt' ? 19.99 * 3 : plan === 'fast' ? 45 : plan === 'pri' ? 90 : renewFor(plan, flow));
+  try { await gplay(stripe, event); } catch (e) { console.error('[gplay] webhook step failed', event.type, e.message); }
   try {
     if (event.type === 'checkout.session.completed') {
       const s = event.data.object, md = s.metadata || {}, email = (s.customer_details && s.customer_details.email) || s.customer_email || '';

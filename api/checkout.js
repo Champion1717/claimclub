@@ -73,6 +73,13 @@ module.exports = async (req, res) => {
   const ids = Array.isArray(b.ids) ? b.ids.filter((x) => typeof x === 'string').join(',').slice(0, 480) : '';
   const back = b.back === 'dashboard' ? '/dashboard' : b.back === 'flow-c' ? '/check' : '/claim';
   const origin = (req.headers['x-forwarded-proto'] || 'https') + '://' + req.headers.host;
+  // Android app purchases (Dec 17 2026): the app sends the Google Play alternative billing token it got just before checkout.
+  // It goes on the Stripe session and subscription so api/webhook.js can report the sale to Google (api/_gplay.js).
+  // Website purchases send no app flag and are untouched.
+  const gp = require('./_gplay');
+  const gpToken = b.app ? gp.cleanToken(b.gpt) : '';
+  if (b.app && !gpToken) { res.statusCode = 409; res.setHeader('Content-Type', 'application/json'); return res.end(JSON.stringify({ error: 'gp_token_required' })); }
+  const gpMeta = gpToken ? { ...gp.tokenMeta(gpToken), gp_app: '1' } : {};
 
   let line;
   if (kind === 'fee') {
@@ -97,9 +104,9 @@ module.exports = async (req, res) => {
     // Meta Conversions API (flow B trial only): fbp/fbc/IP/browser saved on the session and the subscription, so the day-7 Subscribe can be matched.
     const att = trial ? attribution(req, b) : {};
     const discount = kind !== 'member' ? {}
-      : trial ? { subscription_data: { trial_period_days: trial, metadata: { plan, flow, sid, ...att } } }
-      : (PLANS[plan].noIntro || paidNow) ? { subscription_data: { metadata: { plan, flow, sid, ...attribution(req, b) } } }
-      : { discounts: [{ coupon: await introCoupon(stripe, plan) }], subscription_data: { metadata: { plan, flow } } };
+      : trial ? { subscription_data: { trial_period_days: trial, metadata: { plan, flow, sid, ...att, ...gpMeta } } }
+      : (PLANS[plan].noIntro || paidNow) ? { subscription_data: { metadata: { plan, flow, sid, ...attribution(req, b), ...gpMeta } } }
+      : { discounts: [{ coupon: await introCoupon(stripe, plan) }], subscription_data: { metadata: { plan, flow, ...gpMeta } } };
     // Offer b's $2 is a one-time line on the first invoice; the plan price starts when the trial ends. Free trials (c, d) charge nothing today.
     const first = trial ? (OFFERS[flow] && OFFERS[flow].first) || 0 : 0;
     const lines = trial && first > 0 ? [line, { quantity: 1, price_data: { currency: 'usd', unit_amount: first, product_data: { name: 'Claimclub ' + trial + '-day trial', description: 'Then $' + (amt / 100).toFixed(2) + ' a ' + PLANS[plan].interval + ' from the end of your trial until you cancel.' } } }] : [line];
@@ -108,7 +115,8 @@ module.exports = async (req, res) => {
       line_items: lines,
       customer_email: email,
       ...discount,
-      metadata: { kind, plan: kind === 'member' ? plan : '', ids, flow, sid, ...(trial ? { consent: b.consent ? 'trial-2026-11-21' : '', ...att } : (PLANS[plan].noIntro || paidNow) ? attribution(req, b) : {}) },
+      ...(kind === 'fee' && gpToken ? { payment_intent_data: { metadata: gpMeta } } : {}),
+      metadata: { ...gpMeta, kind, plan: kind === 'member' ? plan : '', ids, flow, sid, ...(trial ? { consent: b.consent ? 'trial-2026-11-21' : '', ...att } : (PLANS[plan].noIntro || paidNow) ? attribution(req, b) : {}) },
     };
     const done = origin + back + '?paid=' + kind + '&sid={CHECKOUT_SESSION_ID}';
     res.setHeader('Content-Type', 'application/json');
