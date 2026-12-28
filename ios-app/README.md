@@ -32,3 +32,4 @@ Local regenerate (Linux is fine): `npm ci && npx -y node@24 node_modules/@capaci
   checkout (allowed on the US storefront). Until then the app shows the website's Stripe checkout.
 - In-app account deletion (guideline 5.1.1(v)): the account menu's Delete account only explains how to email us.
 - App Store listing: screenshots, description, privacy answers, review login (playreview@claimclub.io exists for Google).
+- Dec 28: key check passed (apps read, certificates read, no apps yet). Bundle ID registered by .github/workflows/ios-asc.yml.
