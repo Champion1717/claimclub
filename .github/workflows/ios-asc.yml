@@ -1,0 +1,32 @@
+# Checks the App Store Connect key and registers the iPhone app's bundle ID (Dec 28 2026). Linux only, no Mac minutes.
+# Runs on a push to branch ios-app whose commit message contains [asc check] (read-only) or [asc register], or by hand.
+name: iOS App Store Connect setup
+on:
+  push:
+    branches: [ios-app]
+    paths: ['.github/scripts/asc.js', '.github/workflows/ios-asc.yml']
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [check, register]
+        default: check
+permissions:
+  contents: read
+jobs:
+  asc:
+    if: ${{ github.event_name == 'workflow_dispatch' || contains(github.event.head_commit.message, '[asc check]') || contains(github.event.head_commit.message, '[asc register]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: App Store Connect
+        env:
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          MODE: ${{ inputs.mode || (contains(github.event.head_commit.message, '[asc register]') && 'register' || 'check') }}
+        run: node .github/scripts/asc.js "$MODE"

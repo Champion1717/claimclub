@@ -21,7 +21,7 @@ GitHub Actions workflow `.github/workflows/ios.yml` on a GitHub Mac (macos-26, l
 only: commit to branch ios-app with `[ios build]` (signed .ipa kept as an artifact) or `[ios upload]` (sent to App Store
 Connect / TestFlight; the app record must exist), or Run workflow once the file is on main. Signing is automatic with the
 App Store Connect team API key (Admin role, needed for cloud-managed distribution signing from xcodebuild), which also
-registers the bundle ID io.claimclub.app with push. Repository secrets: ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID.
+registers the bundle ID io.claimclub.app with push. Repository secrets: ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID (team S7M2W76AGJ is in the workflow). Key check and bundle ID: .github/workflows/ios-asc.yml (Linux).
 Build number = the workflow run number. Version (MARKETING_VERSION) is 1.0 in the Xcode project.
 
 Local regenerate (Linux is fine): `npm ci && npx -y node@24 node_modules/@capacitor/cli/bin/capacitor sync ios`

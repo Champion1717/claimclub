@@ -3,7 +3,7 @@
 # message contains [ios build] (or [ios upload] to also send it to App Store Connect). Any other push is skipped at no cost. Builds ios-app/ (Capacitor) on a GitHub Mac, signs it with the
 # App Store Connect API key in the repository secrets, and either keeps the .ipa as a download (upload off) or sends it
 # to App Store Connect / TestFlight (upload on; the app record must exist first). It never submits for App Review.
-# Secrets: ASC_KEY_P8 (whole .p8 text), ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID.
+# Secrets: ASC_KEY_P8 (whole .p8 text), ASC_KEY_ID, ASC_ISSUER_ID. Team ID S7M2W76AGJ is set below.
 name: iOS app build
 on:
   push:
@@ -28,13 +28,13 @@ jobs:
     env:
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
-      APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+      APPLE_TEAM_ID: S7M2W76AGJ   # DBC Workshop LLC's Apple team (not a secret)
     steps:
       - name: Check the Apple secrets are set
         env:
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          for v in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID APPLE_TEAM_ID; do
+          for v in ASC_KEY_P8 ASC_KEY_ID ASC_ISSUER_ID; do
             if [ -z "${!v}" ]; then echo "::error::Repository secret $v is missing"; exit 1; fi
           done
       - uses: actions/checkout@v4
