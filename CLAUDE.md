@@ -547,3 +547,9 @@ The Claude Design artifact is slug `e219f7fe-a396-4a66-8f6e-c6857c0cf8e8`. After
 
 ## Yearly only (Dec 28 2026)
 - Henry (on a call): "just make it 100% all on the yearly". /check now gives every visitor offer C (l, $2 for 3 days then $49 a year), including the 55+ campaign and the Android app (same page). A D or F cookie is replaced by C. `app_settings.offer_test` = l only. Monthly members are unaffected; `/check?offer=D|F` still previews those offers. Price stays $49 unless Henry picks $49.99.
+
+## $1 vs $2 trial and money-back guarantee (Dec 28 2026)
+- On Henry's word ("Add the money back guarantee on all of them, and then let's do 50% $1, 50% $2"): every /check visitor (both campaigns, Android app included) is split 50/50 between offer l (C, $2 for 3 days then $49 a year) and new offer o (G, $1 for 3 days then $49 a year). Pool "CG" in flowC.py / fc/start.html. Cookies l and o keep their price; old m and n cookies go to C ($2). app_settings offer_test l and o true. db/offer_o.sql (applied) adds 'o' to the flow check constraints.
+- 30-day money-back guarantee shown on every checkout offer (card under the pay buttons, trial card line, fine print, popup). For C and G it covers the first $49 yearly payment, within 30 days of it. Terms section 6 and 8 updated to match; welcome email and trial reminder say it too.
+- Stripe needs nothing new: the $1 or $2 is a one-time price_data line; Meta Purchase value is the session's amount_total ($1 or $2); metadata.flow is l or o on the session and subscription.
+- Note: fc/start.html is post-processed after build: build.py inserts gp.js + push.js before </head>, the live page has only gp.js at the start of <head>. Keep it that way until push alerts are switched on.

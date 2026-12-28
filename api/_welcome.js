@@ -58,7 +58,7 @@ function welcomeCopy(flow, plan, paid, startedAt) {
   let what;
   if (o && o.trialDays > 0) {
     const end = trialEndFor(plan, startedAt, flow);
-    what = 'You started your ' + o.trialDays + '-day Claimclub trial' + (paid ? ' for ' + money(paid) : '') + '. On ' + dayOf(end) + ', your membership continues at ' + money(o.amount) + ' ' + per + ' unless you cancel before then in your dashboard (Settings, then Manage membership).';
+    what = 'You started your ' + o.trialDays + '-day Claimclub trial' + (paid ? ' for ' + money(paid) : '') + '. On ' + dayOf(end) + ', your membership continues at ' + money(o.amount) + ' ' + per + ' unless you cancel before then in your dashboard (Settings, then Manage membership).' + (o.interval === 'year' && ['l', 'o'].includes(flow) ? ' Your first yearly payment comes with a 30-day money-back guarantee: email us within 30 days of it for a full refund.' : '');
   } else if (o && o.trialDays === 0) {
     what = 'You paid ' + money(o.amount) + ' for a full year of Claimclub. If you are not happy with it, you can get a full refund within 30 days.';
   } else {
