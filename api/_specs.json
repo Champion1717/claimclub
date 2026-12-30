@@ -273,8 +273,8 @@
  },
  {
   "id": "goodrx",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.goodrxprivacysettlement.com/file-not-noticed",
   "admin": "A.B. Data, Ltd.",
   "deadline": "2026-12-29",
@@ -1577,8 +1577,8 @@
  },
  {
   "id": "sirva",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://sirvadatasettlement.com/",
   "admin": "Simpluris",
   "deadline": "2026-12-29",
@@ -22009,8 +22009,8 @@
  },
  {
   "id": "camobile",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://cardiologydataincident.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-29",
