@@ -26204,8 +26204,8 @@
  },
  {
   "id": "kaiser_mh",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.outofnetworkhealthclaims.com/",
   "admin": "Kaiser Permanente Notice Administrator",
   "deadline": "",
