@@ -1677,8 +1677,8 @@
  },
  {
   "id": "bauer",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://bauersecurityincident.com/",
   "admin": "Simpluris",
   "deadline": "2026-12-31",
@@ -2913,8 +2913,8 @@
  },
  {
   "id": "marqeta",
-  "type": "self",
-  "filer": "member",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.marqetasecuritiessettlement.com/Home/SubmitClaim",
   "admin": "Epiq",
   "deadline": "2026-12-31",
@@ -4002,8 +4002,8 @@
  },
  {
   "id": "deere",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.deererepairsettlement.com/",
   "admin": "Angeion Group",
   "deadline": "2026-12-31",
@@ -13607,7 +13607,7 @@
   "filer": "va",
   "form_url": "https://secure.high5lawsuit.com/",
   "admin": "JND Legal Administration",
-  "deadline": "2027-01-04",
+  "deadline": "2027-06-04",
   "minutes": 0,
   "needs": [
    {
@@ -18376,8 +18376,8 @@
  },
  {
   "id": "westernunion",
-  "type": "self",
-  "filer": "member",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://westernunionremissionphase3.com/",
   "admin": "Verita Global LLC",
   "deadline": "2026-12-31",
@@ -22251,8 +22251,8 @@
  },
  {
   "id": "roseland",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.roselandsettlement.com/",
   "admin": "Kroll Settlement Administration LLC",
   "deadline": "2026-12-31",
@@ -22372,8 +22372,8 @@
  },
  {
   "id": "healthport_uw",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://healthportpitsettlementpa.com/",
   "admin": "Settlement Administrator for P.I.T. Retrievals v. HealthPort Technologies (PO Box 23309, Jacksonville, FL 32241; previously identified as American Legal Claims Services, LLC)",
   "deadline": "2026-12-31",
@@ -22452,8 +22452,8 @@
  },
  {
   "id": "whirlpool_fz",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://www.freezersettlement.com/",
   "admin": "Settlement Administrator (not named on sources checked)",
   "deadline": "2026-12-31",
