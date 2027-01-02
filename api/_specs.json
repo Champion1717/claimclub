@@ -13429,8 +13429,8 @@
  },
  {
   "id": "tci_al",
-  "type": "we",
-  "filer": "va",
+  "type": "closed",
+  "filer": "none",
   "form_url": "https://eeoctcisettlement.com/form/claim",
   "admin": "Simpluris",
   "deadline": "2027-01-01",
